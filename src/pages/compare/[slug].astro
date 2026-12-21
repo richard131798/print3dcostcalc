@@ -1,0 +1,328 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { SITE } from '../../config/site';
+import { PRINTER_MAP } from '../../data/printers-3d';
+import { COMPARISONS_3D, type ComparisonPageData } from '../../data/comparisons-3d';
+
+export function getStaticPaths() {
+  return COMPARISONS_3D.map((comp) => ({
+    params: { slug: comp.slug },
+    props: { comp },
+  }));
+}
+
+interface Props {
+  comp: ComparisonPageData;
+}
+
+const { comp } = Astro.props;
+const printerA = PRINTER_MAP[comp.printerAId];
+const printerB = PRINTER_MAP[comp.printerBId];
+const winner = PRINTER_MAP[comp.winnerId] || printerA;
+
+const related = COMPARISONS_3D.filter((c) => c.slug !== comp.slug).slice(0, 4);
+const pageUrl = `${SITE.url}/compare/${comp.slug}/`;
+
+const techArticleLd = {
+  '@context': 'https://schema.org',
+  '@type': 'TechArticle',
+  headline: comp.h1,
+  description: comp.description,
+  url: pageUrl,
+  datePublished: '2026-03-15',
+  dateModified: '2026-12-20',
+  author: {
+    '@type': 'Organization',
+    name: SITE.name,
+    url: SITE.url,
+  },
+  publisher: {
+    '@type': 'Organization',
+    name: SITE.name,
+    url: SITE.url,
+    logo: { '@type': 'ImageObject', url: `${SITE.url}/og-cover.png` },
+  },
+};
+
+const faqLd = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: comp.faqs.map((f) => ({
+    '@type': 'Question',
+    name: f.q,
+    acceptedAnswer: { '@type': 'Answer', text: f.a },
+  })),
+};
+
+const breadcrumbLd = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE.url}/` },
+    { '@type': 'ListItem', position: 2, name: '2026 Comparisons', item: `${SITE.url}/compare/` },
+    { '@type': 'ListItem', position: 3, name: comp.title, item: pageUrl },
+  ],
+};
+---
+
+<BaseLayout
+  title={comp.title}
+  description={comp.description}
+  canonical={pageUrl}
+  jsonLd={[techArticleLd, faqLd, breadcrumbLd]}
+>
+  <article class="mx-auto max-w-[1040px] px-4 py-8 sm:px-6 space-y-10">
+    <!-- Breadcrumb -->
+    <nav aria-label="Breadcrumb" class="text-xs flex flex-wrap items-center gap-1.5" style="color:var(--steel)">
+      <a href="/" class="hover:underline">Calculator</a>
+      <span>/</span>
+      <a href="/compare/" class="hover:underline">2026 Comparisons</a>
+      <span>/</span>
+      <span style="color:var(--ink)">{comp.eyebrow}</span>
+    </nav>
+
+    <!-- Header & Above-the-Fold 3-Line Answer-First Verdict -->
+    <header class="space-y-5">
+      <div class="space-y-2">
+        <div class="dji-tier-eyebrow">{comp.eyebrow} · Updated 2026</div>
+        <h1 class="text-2xl sm:text-[36px] font-semibold leading-[1.15] tracking-tight" style="color:var(--ink)">
+          {comp.h1}
+        </h1>
+      </div>
+
+      <div
+        class="rounded-lg border-2 p-5 sm:p-6 space-y-3"
+        style="background:var(--panel);border-color:var(--store-blue)"
+        data-track-sec="compare_verdict"
+      >
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <span class="dji-tier-eyebrow">3-Line Engineering Verdict</span>
+          <span class="font-mono text-[11px] font-semibold" style="color:var(--store-blue)">
+            Top Match: {winner.name}
+          </span>
+        </div>
+        <ul class="space-y-2 text-sm leading-relaxed" style="color:var(--ink)">
+          {comp.verdictLines.map((line) => (
+            <li class="flex gap-2.5">
+              <span class="font-mono font-bold shrink-0" style="color:var(--store-blue)">—</span>
+              <span>{line}</span>
+            </li>
+          ))}
+        </ul>
+
+        <!-- Dual-Button Commission Stack + Parameterized Calculator Bridge -->
+        <div class="pt-3 border-t flex flex-col sm:flex-row flex-wrap gap-3" style="border-color:var(--border)">
+          <a
+            href={`/api/go?p=${encodeURIComponent(winner.affiliateSlug)}&pos=cmp_top_${encodeURIComponent(comp.slug)}`}
+            target="_blank"
+            rel="sponsored nofollow noopener"
+            class="dji-pill-store inline-flex h-11 items-center justify-center px-6 text-sm whitespace-nowrap"
+          >
+            {winner.ctaLabel} Availability ›
+          </a>
+          <a
+            href={`/api/go?p=amazon-filament&pos=cmp_fil_${encodeURIComponent(comp.slug)}`}
+            target="_blank"
+            rel="sponsored nofollow noopener"
+            class="dji-pill-tint inline-flex h-11 items-center justify-center px-6 text-sm whitespace-nowrap"
+          >
+            Check 1kg Filament Spools ›
+          </a>
+          <a
+            href={`/${comp.calcQuery}`}
+            class="dji-pill-outline inline-flex h-11 items-center justify-center px-5 text-sm whitespace-nowrap"
+          >
+            {comp.calcCtaLabel} ›
+          </a>
+        </div>
+        <p class="text-[11px]" style="color:var(--ink-tertiary)">
+          Affiliate disclosure: Outbound store buttons route via <code>/api/go</code> (including Amazon Associates). Live pricing is checked directly on the retailer page; we may earn a commission at zero extra cost to you.
+        </p>
+      </div>
+    </header>
+
+    <!-- Exact Math Snapshot (3-Column DJI Spec Cards) -->
+    <section class="space-y-3" data-track-sec="math_snapshot">
+      <h2 class="text-xl font-semibold" style="color:var(--ink)">Key Cost, Volume &amp; Thermal Numbers</h2>
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        {comp.mathSnapshot.map((row) => (
+          <div class="rounded-lg border p-4 space-y-2" style="background:var(--surface-alt);border-color:var(--border)">
+            <div class="text-xs font-semibold" style="color:var(--muted)">{row.label}</div>
+            <div class="space-y-1 text-xs font-mono">
+              <div class="flex justify-between gap-2">
+                <span style="color:var(--steel)">A:</span>
+                <strong style="color:var(--ink)">{row.valueA}</strong>
+              </div>
+              <div class="flex justify-between gap-2">
+                <span style="color:var(--steel)">B:</span>
+                <strong style="color:var(--ink)">{row.valueB}</strong>
+              </div>
+            </div>
+            <div class="pt-1.5 border-t text-xs font-semibold" style="border-color:var(--hairline);color:var(--tier-orange)">
+              {row.delta}
+            </div>
+          </div>
+        ))}
+      </div>
+    </section>
+
+    <!-- Side-by-Side Canonical Spec Table -->
+    <section class="space-y-3" data-track-sec="spec_table">
+      <h2 class="text-xl font-semibold" style="color:var(--ink)">
+        Side-by-Side Hardware Specifications: {printerA.name} vs {printerB.name}
+      </h2>
+      <div class="overflow-x-auto rounded-lg border" style="border-color:var(--card-border)">
+        <table class="w-full text-left text-xs sm:text-sm border-collapse" style="background:var(--surface)">
+          <thead>
+            <tr class="border-b" style="background:var(--surface-alt);border-color:var(--border)">
+              <th class="py-3 px-4 font-semibold" style="color:var(--muted)">Specification</th>
+              <th class="py-3 px-4 font-semibold" style="color:var(--ink)">{printerA.name}</th>
+              <th class="py-3 px-4 font-semibold" style="color:var(--ink)">{printerB.name}</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr class="border-b" style="border-color:var(--hairline)">
+              <td class="py-3 px-4 font-medium" style="color:var(--muted)">Hardware Tier</td>
+              <td class="py-3 px-4" style="color:var(--tier-orange)">{printerA.tierCategory}</td>
+              <td class="py-3 px-4" style="color:var(--tier-orange)">{printerB.tierCategory}</td>
+            </tr>
+            <tr class="border-b" style="border-color:var(--hairline)">
+              <td class="py-3 px-4 font-medium" style="color:var(--muted)">Kinematics</td>
+              <td class="py-3 px-4">{printerA.kinematics}</td>
+              <td class="py-3 px-4">{printerB.kinematics}</td>
+            </tr>
+            <tr class="border-b" style="border-color:var(--hairline)">
+              <td class="py-3 px-4 font-medium" style="color:var(--muted)">Build Volume (X×Y×Z)</td>
+              <td class="py-3 px-4 font-mono">{printerA.buildVolume.x} × {printerA.buildVolume.y} × {printerA.buildVolume.z} mm</td>
+              <td class="py-3 px-4 font-mono">{printerB.buildVolume.x} × {printerB.buildVolume.y} × {printerB.buildVolume.z} mm</td>
+            </tr>
+            <tr class="border-b" style="border-color:var(--hairline)">
+              <td class="py-3 px-4 font-medium" style="color:var(--muted)">Max Speed / Accel</td>
+              <td class="py-3 px-4 font-mono">{printerA.maxSpeedMmS} mm/s · {printerA.maxAccelMmS2.toLocaleString()} mm/s²</td>
+              <td class="py-3 px-4 font-mono">{printerB.maxSpeedMmS} mm/s · {printerB.maxAccelMmS2.toLocaleString()} mm/s²</td>
+            </tr>
+            <tr class="border-b" style="border-color:var(--hairline)">
+              <td class="py-3 px-4 font-medium" style="color:var(--muted)">Max Nozzle / Bed Temp</td>
+              <td class="py-3 px-4 font-mono">{printerA.maxNozzleC}°C / {printerA.maxBedC}°C</td>
+              <td class="py-3 px-4 font-mono">{printerB.maxNozzleC}°C / {printerB.maxBedC}°C</td>
+            </tr>
+            <tr class="border-b" style="border-color:var(--hairline)">
+              <td class="py-3 px-4 font-medium" style="color:var(--muted)">Enclosure &amp; Chamber</td>
+              <td class="py-3 px-4">{printerA.chamberHeaterC > 0 ? `${printerA.chamberHeaterC}°C Active Chamber` : printerA.enclosure}</td>
+              <td class="py-3 px-4">{printerB.chamberHeaterC > 0 ? `${printerB.chamberHeaterC}°C Active Chamber` : printerB.enclosure}</td>
+            </tr>
+            <tr class="border-b" style="border-color:var(--hairline)">
+              <td class="py-3 px-4 font-medium" style="color:var(--muted)">Stock Hardened Nozzle</td>
+              <td class="py-3 px-4">{printerA.hardenedNozzleStock ? 'Yes (CF-ready stock)' : 'Optional upgrade'}</td>
+              <td class="py-3 px-4">{printerB.hardenedNozzleStock ? 'Yes (CF-ready stock)' : 'Optional upgrade'}</td>
+            </tr>
+            <tr class="border-b" style="border-color:var(--hairline)">
+              <td class="py-3 px-4 font-medium" style="color:var(--muted)">Multi-Color Ecosystem</td>
+              <td class="py-3 px-4">{printerA.multiColorSystem}</td>
+              <td class="py-3 px-4">{printerB.multiColorSystem}</td>
+            </tr>
+            <tr class="border-b" style="border-color:var(--hairline)">
+              <td class="py-3 px-4 font-medium" style="color:var(--muted)">Avg Print Power</td>
+              <td class="py-3 px-4 font-mono">{printerA.avgPrintPowerW} W (~${((printerA.avgPrintPowerW / 1000) * 0.16).toFixed(3)}/hr)</td>
+              <td class="py-3 px-4 font-mono">{printerB.avgPrintPowerW} W (~${((printerB.avgPrintPowerW / 1000) * 0.16).toFixed(3)}/hr)</td>
+            </tr>
+            <tr>
+              <td class="py-3 px-4 font-medium" style="color:var(--muted)">Live Retailer Link</td>
+              <td class="py-3 px-4">
+                <a
+                  href={`/api/go?p=${encodeURIComponent(printerA.affiliateSlug)}&pos=tbl_a_${encodeURIComponent(comp.slug)}`}
+                  target="_blank"
+                  rel="sponsored nofollow noopener"
+                  class="font-medium hover:underline"
+                  style="color:var(--store-blue)"
+                >
+                  {printerA.ctaLabel} ›
+                </a>
+              </td>
+              <td class="py-3 px-4">
+                <a
+                  href={`/api/go?p=${encodeURIComponent(printerB.affiliateSlug)}&pos=tbl_b_${encodeURIComponent(comp.slug)}`}
+                  target="_blank"
+                  rel="sponsored nofollow noopener"
+                  class="font-medium hover:underline"
+                  style="color:var(--store-blue)"
+                >
+                  {printerB.ctaLabel} ›
+                </a>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Engineering Deep-Dive Sections -->
+    <section class="space-y-6" data-track-sec="deep_dive">
+      {comp.deepDive.map((sec) => (
+        <div class="space-y-2">
+          <h2 class="text-xl font-semibold" style="color:var(--ink)">{sec.heading}</h2>
+          <p class="text-sm sm:text-[15px] leading-[1.7] max-w-3xl" style="color:var(--graphite)">
+            {sec.body}
+          </p>
+        </div>
+      ))}
+    </section>
+
+    <!-- Honest "Who Should Skip / When to Walk Away" Block -->
+    <section
+      class="rounded-lg border p-5 sm:p-6 space-y-3"
+      style="background:var(--fog);border-color:var(--card-border)"
+      data-track-sec="who_should_skip"
+    >
+      <div class="dji-tier-eyebrow">Walk-Away Dealbreakers</div>
+      <h2 class="text-lg sm:text-xl font-semibold" style="color:var(--ink)">Who Should Skip These Options</h2>
+      <ul class="space-y-2 text-sm leading-relaxed" style="color:var(--graphite)">
+        {comp.whoShouldSkip.map((item) => (
+          <li class="flex gap-2.5">
+            <span class="font-bold shrink-0" style="color:var(--tier-orange)">×</span>
+            <span>{item}</span>
+          </li>
+        ))}
+      </ul>
+      <div class="pt-2">
+        <a href={`/${comp.calcQuery}`} class="dji-pill-primary inline-flex h-10 items-center px-5 text-sm">
+          Test Your Exact Part Size &amp; Cost in Calculator ›
+        </a>
+      </div>
+    </section>
+
+    <!-- FAQ Section -->
+    <section class="space-y-3" data-track-sec="faq">
+      <h2 class="text-xl font-semibold" style="color:var(--ink)">Frequently Asked Questions</h2>
+      <div class="divide-y border-y" style="border-color:var(--border)">
+        {comp.faqs.map((faq) => (
+          <details class="py-4 group">
+            <summary class="cursor-pointer list-none flex items-center justify-between gap-4 text-sm sm:text-base font-semibold" style="color:var(--ink)">
+              <span>{faq.q}</span>
+              <span class="font-mono text-lg shrink-0" style="color:var(--steel)">+</span>
+            </summary>
+            <p class="mt-2.5 text-sm leading-relaxed max-w-3xl" style="color:var(--muted)">
+              {faq.a}
+            </p>
+          </details>
+        ))}
+      </div>
+    </section>
+
+    <!-- Related Comparisons -->
+    <section class="space-y-4 pt-4 border-t" style="border-color:var(--border)">
+      <div class="flex items-center justify-between">
+        <h2 class="text-lg font-semibold" style="color:var(--ink)">More 2026 Printer Comparisons</h2>
+        <a href="/compare/" class="text-xs font-medium hover:underline" style="color:var(--accent)">All 20 Matchups ›</a>
+      </div>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        {related.map((r) => (
+          <a href={`/compare/${r.slug}/`} class="dji-option-card p-4 space-y-1 block">
+            <div class="dji-tier-eyebrow">{r.eyebrow}</div>
+            <div class="text-sm font-semibold" style="color:var(--ink)">{r.title}</div>
+          </a>
+        ))}
+      </div>
+    </section>
+  </article>
+</BaseLayout>

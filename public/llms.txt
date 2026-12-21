@@ -1,0 +1,19 @@
+# Print3DCostCalc
+
+> Free 3D Print Cost Calculator, Build-Volume Fit Visualizer & 2026 Printer Model Comparator
+
+## Key Pages
+- [3D Print Cost Calculator](https://print3dcostcalc.com/): Interactive filament, kWh electricity, machine depreciation, failure buffer, Etsy/B2B margin, and 3D build-volume fit workbench
+- [2026 Printer Comparisons](https://print3dcostcalc.com/compare/): 20 side-by-side 2026 model matchups (Bambu Lab H2D, X1C, P1S, A1, A1 Mini, Prusa Core One, Creality K2 Plus, Elegoo Centauri Carbon, QIDI Plus 4, Anycubic Kobra S1 Combo)
+- [Hardware Specs & Guides](https://print3dcostcalc.com/specs/): Engineering breakdowns and material temperature specifications
+- [About & Methodology](https://print3dcostcalc.com/about/): Calculation formulas and hardware benchmark methodology
+- [Privacy](https://print3dcostcalc.com/privacy/): Privacy and cookie policy
+- [Affiliate Disclosure](https://print3dcostcalc.com/refund/): FTC affiliate disclosure and partner policy
+
+## Agentic & MCP Discovery
+- [AI Catalog (ARD 1.0)](https://print3dcostcalc.com/.well-known/ai-catalog.json): Machine-readable catalog of read-only MCP resources
+- [MCP Server Card](https://print3dcostcalc.com/mcp/server-card): Tool schemas (`calculate_3d_print_cost`) and Streamable HTTP transport metadata
+- [Read-Only MCP Endpoint](https://print3dcostcalc.com/mcp): JSON-RPC 2.0 Streamable HTTP endpoint (`tools/list`, `tools/call`)
+
+## Contact
+- Email: care@print3dcostcalc.com

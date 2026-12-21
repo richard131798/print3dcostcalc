@@ -1,0 +1,128 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { SITE } from '../../config/site';
+import { FILAMENTS, PRINTERS_3D } from '../../data/printers-3d';
+
+const blogBasePath = `${(SITE.blogBasePath || '/specs').replace(/\/+$/, '')}/`;
+
+const faqLd = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: [
+    {
+      '@type': 'Question',
+      name: 'Why does filament density change 3D print cost per part?',
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: 'Spools are sold by mass (1,000 g), while STL models occupy fixed cubic volume. ABS (1.05 g/cm³) weighs 15% less than PLA (1.24 g/cm³) and 17% less than PETG (1.27 g/cm³) for the exact same part geometry.',
+      },
+    },
+    {
+      '@type': 'Question',
+      name: 'How are steady-state 3D printer wattage numbers measured?',
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: 'Each printer average load reflects steady-state wall power during continuous printing after the 3-minute bed heatup spike—ranging from 65W on a 180 mm A1 Mini to 260W on a 350 mm Bambu Lab H2D with an active 65°C chamber.',
+      },
+    },
+  ],
+};
+
+const breadcrumbLd = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE.url}/` },
+    { '@type': 'ListItem', position: 2, name: 'Specs', item: `${SITE.url}${blogBasePath}` },
+  ],
+};
+---
+
+<BaseLayout
+  title="2026 3D Printer & Filament Thermal Specs"
+  description="Reference specs for 10 benchmarked 2026 3D printers and 5 polymer families (PLA, PETG, ABS/ASA, TPU, PA-CF) including density, nozzle temps, and wattage."
+  canonical={`${SITE.url}${blogBasePath}`}
+  jsonLd={[faqLd, breadcrumbLd]}
+>
+  <section class="mx-auto max-w-[1200px] px-4 py-10 sm:px-6 space-y-10">
+    <div class="space-y-2 border-b pb-6" style="border-color:var(--border)">
+      <div class="dji-tier-eyebrow">Canonical Reference Library</div>
+      <h1 class="text-3xl sm:text-[36px] font-semibold tracking-tight" style="color:var(--ink)">
+        2026 3D Printer &amp; Filament Reference Specs
+      </h1>
+      <p class="max-w-2xl text-sm sm:text-base leading-relaxed" style="color:var(--muted)">
+        Every calculation in the {SITE.name} cost workbench and 2026 comparison matrix pulls directly from the verified polymer densities, nozzle/bed thermal floors, and steady-state wattage benchmarks below.
+      </p>
+    </div>
+
+    <div class="space-y-4">
+      <h2 class="text-xl font-semibold" style="color:var(--ink)">Polymer Thermal, Density &amp; Scrap Benchmarks</h2>
+      <div class="overflow-x-auto rounded-lg border" style="border-color:var(--card-border)">
+        <table class="w-full text-left text-xs sm:text-sm border-collapse" style="background:var(--surface)">
+          <thead>
+            <tr class="border-b font-mono text-[11px] uppercase" style="background:var(--surface-alt);border-color:var(--border);color:var(--muted)">
+              <th class="py-3 px-4">Polymer</th>
+              <th class="py-3 px-4">Density</th>
+              <th class="py-3 px-4">Min Nozzle / Bed</th>
+              <th class="py-3 px-4">Enclosure</th>
+              <th class="py-3 px-4">Typical Fail %</th>
+              <th class="py-3 px-4">Engineering Notes</th>
+            </tr>
+          </thead>
+          <tbody>
+            {FILAMENTS.map((f) => (
+              <tr class="border-b last:border-b-0" style="border-color:var(--hairline)">
+                <td class="py-3 px-4 font-semibold whitespace-nowrap" style="color:var(--ink)">{f.label}</td>
+                <td class="py-3 px-4 font-mono">{f.densityGcm3} g/cm³</td>
+                <td class="py-3 px-4 font-mono">{f.minNozzleC}°C / {f.minBedC}°C</td>
+                <td class="py-3 px-4">{f.requiresActiveChamber ? 'Active 55–65°C' : f.requiresEnclosure ? 'Enclosed' : 'Open OK'}</td>
+                <td class="py-3 px-4 font-mono">{f.typicalFailurePct}%</td>
+                <td class="py-3 px-4 text-xs" style="color:var(--muted)">{f.notes}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+      <div class="rounded-lg border p-5 space-y-3" style="background:var(--surface-alt);border-color:var(--border)">
+        <div class="dji-tier-eyebrow">Cost Engineering Formula</div>
+        <h2 class="text-lg font-semibold" style="color:var(--ink)">How Landed Unit Cost Is Computed</h2>
+        <ul class="space-y-2 text-xs sm:text-sm leading-relaxed" style="color:var(--graphite)">
+          <li><strong>Filament Cost:</strong> <code class="font-mono">(grams / 1000) × spool_cost_usd</code> — always include slicer supports, brim, and AMS purge chute mass.</li>
+          <li><strong>Electricity Cost:</strong> <code class="font-mono">(avg_watts / 1000) × print_hours × $/kWh</code> — uses steady-state PID load (65W–260W), not peak PSU rating.</li>
+          <li><strong>Machine Wear:</strong> <code class="font-mono">print_hours × depreciation_hr</code> — amortizes nozzles, PEI sheets, belts, and hotends across 2,000–3,000 print hours.</li>
+          <li><strong>Failure Scrap Buffer:</strong> <code class="font-mono">(filament + power + wear) × fail_pct</code> — protects margin against 6% (PLA) to 16% (PA-CF) scrap rates.</li>
+        </ul>
+      </div>
+
+      <div class="rounded-lg border p-5 space-y-3" style="background:var(--surface-alt);border-color:var(--border)">
+        <div class="dji-tier-eyebrow">Quick Hardware Presets</div>
+        <h2 class="text-lg font-semibold" style="color:var(--ink)">Launch Pre-Loaded Material Scenarios</h2>
+        <p class="text-xs sm:text-sm leading-relaxed" style="color:var(--muted)">
+          Jump straight into the interactive build-volume and margin workbench with realistic 2026 print parameters:
+        </p>
+        <ul class="space-y-2 text-xs sm:text-sm">
+          <li><a href="/?grams=145&hours=4.2&mat=pla&x=150&y=120&z=70" class="font-medium hover:underline" style="color:var(--accent)">Etsy PLA Batch (145 g · 4.2 hrs · 150×120×70 mm) ›</a></li>
+          <li><a href="/?grams=180&hours=5.5&mat=petg&x=210&y=160&z=95" class="font-medium hover:underline" style="color:var(--accent)">Outdoor PETG Bracket (180 g · 5.5 hrs · 210×160×95 mm) ›</a></li>
+          <li><a href="/?grams=260&hours=7.5&mat=abs_asa&x=220&y=180&z=110" class="font-medium hover:underline" style="color:var(--accent)">Enclosed ABS/ASA Housing (260 g · 7.5 hrs · 220×180×110 mm) ›</a></li>
+          <li><a href="/?grams=115&hours=4.8&mat=pa_cf&x=280&y=240&z=60" class="font-medium hover:underline" style="color:var(--accent)">PA-CF Structural Frame (115 g · 4.8 hrs · 280×240×60 mm) ›</a></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="rounded-lg border p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4" style="background:var(--panel);border-color:var(--card-border)">
+      <div class="space-y-1">
+        <h2 class="text-lg font-semibold" style="color:var(--ink)">Compare All {PRINTERS_3D.length} Benchmarked 2026 Printers</h2>
+        <p class="text-xs sm:text-sm" style="color:var(--muted)">
+          Inspect full side-by-side build volumes, multi-color purge math, and 20 model-vs-model verdicts.
+        </p>
+      </div>
+      <div class="flex flex-wrap gap-2.5 shrink-0">
+        <a href="/compare/" class="dji-pill-primary inline-flex h-10 items-center px-5 text-sm">Compare 2026 Models ›</a>
+        <a href="/" class="dji-pill-outline inline-flex h-10 items-center px-5 text-sm">Open Cost Calculator</a>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

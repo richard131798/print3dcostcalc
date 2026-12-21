@@ -1,0 +1,1024 @@
+---
+import { FILAMENTS, PRINTERS_3D } from '../data/printers-3d';
+import { SITE } from '../config/site';
+
+const presets = [
+  { label: 'Etsy PLA Batch', grams: 145, spool: 19, hours: 4.2, mat: 'pla', kwh: 0.16, fail: 6, markup: 3.4, dep: 0.35, x: 150, y: 120, z: 70, mc: false },
+  { label: 'Outdoor PETG Bracket', grams: 180, spool: 23, hours: 5.5, mat: 'petg', kwh: 0.16, fail: 9, markup: 3.0, dep: 0.35, x: 210, y: 160, z: 95, mc: false },
+  { label: 'ABS/ASA Enclosure', grams: 260, spool: 27, hours: 7.5, mat: 'abs_asa', kwh: 0.16, fail: 14, markup: 3.2, dep: 0.45, x: 220, y: 180, z: 110, mc: false },
+  { label: 'PA-CF Drone Frame', grams: 115, spool: 58, hours: 4.8, mat: 'pa_cf', kwh: 0.18, fail: 16, markup: 3.8, dep: 0.6, x: 280, y: 240, z: 60, mc: false },
+  { label: '350mm Helmet Shell', grams: 680, spool: 21, hours: 16.5, mat: 'pla', kwh: 0.16, fail: 12, markup: 2.8, dep: 0.55, x: 320, y: 290, z: 270, mc: true },
+];
+---
+
+<section
+  id="workbench"
+  data-track-sec="workbench"
+  class="mx-auto max-w-[1200px] px-4 pt-6 pb-10 sm:px-6"
+>
+  <!-- Preset Strip (DJI Category Filter Bar) -->
+  <div class="embed-hide flex flex-wrap items-center justify-between gap-3 pb-5 mb-6 border-b" style="border-color:var(--hairline)">
+    <div class="flex flex-wrap items-center gap-2">
+      <span class="text-xs font-semibold uppercase tracking-wider mr-1" style="color:var(--ink-tertiary)">Presets:</span>
+      {presets.map((pr, idx) => (
+        <button
+          type="button"
+          data-preset={JSON.stringify(pr)}
+          class={`dji-option-card px-3 py-1.5 text-xs font-medium cursor-pointer ${idx === 0 ? 'is-active' : ''}`}
+          style="color:var(--ink)"
+        >
+          {pr.label}
+        </button>
+      ))}
+    </div>
+    <div class="flex flex-wrap items-center gap-2">
+      <button
+        id="p3d-download-card"
+        type="button"
+        class="dji-pill-tint h-8 px-3 text-xs cursor-pointer"
+      >
+        Download 1200×630 Share Card (PNG)
+      </button>
+      <button
+        id="p3d-share-breakdown"
+        type="button"
+        class="dji-pill-outline h-8 px-3 text-xs cursor-pointer"
+      >
+        Share Breakdown
+      </button>
+      <button
+        id="p3d-copy-quote"
+        type="button"
+        class="dji-pill-outline h-8 px-3 text-xs cursor-pointer"
+      >
+        Copy Breakdown
+      </button>
+      <button
+        id="p3d-copy-embed"
+        type="button"
+        class="dji-pill-outline h-8 px-3 text-xs cursor-pointer"
+      >
+        &lt;&gt; Embed
+      </button>
+    </div>
+  </div>
+
+  <!-- DJI Store Split Topology: Left Visual Showcase & Concierge (7 cols) | Right Configurator (5 cols) -->
+  <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+    <!-- LEFT COLUMN: Reactive 2-in-1 Engineering SVG + 4-Column DJI Spec Readout + Result = Concierge -->
+    <div class="lg:col-span-7 space-y-5">
+      <!-- DJI Black Media Tile containing True Reactive 2-in-1 SVG -->
+      <div class="overflow-hidden rounded-lg border" style="background:var(--media-black);border-color:var(--border)">
+        <div class="flex items-center justify-between px-4 py-2.5 border-b border-white/10 text-[11px] font-mono text-white/75">
+          <span id="svg-chamber-label">CHAMBER FIT · 256 × 256 × 256 mm</span>
+          <span id="svg-fit-badge" class="rounded px-2 py-0.5 text-[10px] font-semibold bg-emerald-500/20 text-emerald-300">
+            FITS BUILD PLATE
+          </span>
+        </div>
+
+        <div class="p-3 sm:p-4">
+          <svg
+            id="p3d-engineering-svg"
+            viewBox="0 0 640 315"
+            class="w-full h-auto block select-none"
+            role="img"
+            aria-label="Live 3D printer build volume fit wireframe and unit cost breakdown chart"
+          >
+            <defs>
+              <linearGradient id="partFaceTop" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#2e90fa" stop-opacity="0.72" />
+                <stop offset="100%" stop-color="#0060ef" stop-opacity="0.52" />
+              </linearGradient>
+              <linearGradient id="partFaceLeft" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#0070d5" stop-opacity="0.58" />
+                <stop offset="100%" stop-color="#00449e" stop-opacity="0.45" />
+              </linearGradient>
+              <linearGradient id="partFaceRight" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#1890ff" stop-opacity="0.48" />
+                <stop offset="100%" stop-color="#0052b4" stop-opacity="0.38" />
+              </linearGradient>
+            </defs>
+
+            <!-- Subtle technical grid background -->
+            <g stroke="#ffffff" stroke-opacity="0.06" stroke-width="1">
+              <line x1="20" y1="215" x2="620" y2="215" />
+            </g>
+
+            <!-- Section A: Isometric Build Volume Wireframe (Left/Center top) -->
+            <g id="iso-scene">
+              <!-- Printer build plate floor -->
+              <polygon id="bed-floor" points="190,192 290,152 190,112 90,152" fill="#ffffff" fill-opacity="0.05" stroke="#9fa3a6" stroke-width="1.2" stroke-dasharray="4 3" />
+              <!-- Printer chamber vertical back/side edges -->
+              <line id="cham-back-z" x1="190" y1="112" x2="190" y2="30" stroke="#9fa3a6" stroke-opacity="0.4" stroke-width="1" stroke-dasharray="3 3" />
+              <line id="cham-left-z" x1="90" y1="152" x2="90" y2="70" stroke="#9fa3a6" stroke-opacity="0.65" stroke-width="1.2" />
+              <line id="cham-right-z" x1="290" y1="152" x2="290" y2="70" stroke="#9fa3a6" stroke-opacity="0.65" stroke-width="1.2" />
+              <line id="cham-front-z" x1="190" y1="192" x2="190" y2="110" stroke="#ffffff" stroke-opacity="0.35" stroke-width="1" />
+              <!-- Printer chamber top wireframe -->
+              <polygon id="cham-top" points="190,110 290,70 190,30 90,70" fill="none" stroke="#9fa3a6" stroke-opacity="0.65" stroke-width="1.2" />
+
+              <!-- User Part Isometric Solid (dynamically recalculated in JS) -->
+              <polygon id="part-left" points="190,185 130,161 130,120 190,144" fill="url(#partFaceLeft)" stroke="#60a5fa" stroke-width="1.4" />
+              <polygon id="part-right" points="190,185 250,161 250,120 190,144" fill="url(#partFaceRight)" stroke="#60a5fa" stroke-width="1.4" />
+              <polygon id="part-top" points="190,144 250,120 190,96 130,120" fill="url(#partFaceTop)" stroke="#93c5fd" stroke-width="1.5" />
+
+              <!-- Dimension annotations -->
+              <text id="iso-dim-part" x="345" y="64" fill="#ffffff" font-family="JetBrains Mono, monospace" font-size="13" font-weight="600">PART: 150 × 120 × 70 mm</text>
+              <text id="iso-dim-bed" x="345" y="86" fill="#9fa3a6" font-family="JetBrains Mono, monospace" font-size="11">BED: 256 × 256 × 256 mm</text>
+              <text id="iso-vol-util" x="345" y="114" fill="#53b1fd" font-family="JetBrains Mono, monospace" font-size="11">VOLUME UTILIZATION: 7.5%</text>
+              <text id="iso-mat-spec" x="345" y="136" fill="#d1d5db" font-family="Open Sans, sans-serif" font-size="11">Material: PLA (≥205°C nozzle / ≥55°C bed)</text>
+              <text id="iso-power-spec" x="345" y="156" fill="#9fa3a6" font-family="JetBrains Mono, monospace" font-size="11">AVG LOAD: 110 W · 0.462 kWh</text>
+              <text id="iso-margin-spec" x="345" y="178" fill="#34d399" font-family="JetBrains Mono, monospace" font-size="12" font-weight="600">GROSS MARGIN: 70.6%</text>
+            </g>
+
+            <!-- Section B: Reactive Unit Cost vs Profit Stacked Bar -->
+            <g id="cost-bar-scene" transform="translate(20, 232)">
+              <text x="0" y="0" fill="#9fa3a6" font-family="JetBrains Mono, monospace" font-size="10" letter-spacing="0.06em">UNIT ECONOMICS BREAKDOWN (COST VS NET PROFIT)</text>
+              <rect x="0" y="12" width="600" height="24" rx="4" fill="#1f242c" />
+              <rect id="bar-filament" x="0" y="12" width="120" height="24" rx="4" fill="#0070d5" />
+              <rect id="bar-power" x="120" y="12" width="14" height="24" fill="#38bdf8" />
+              <rect id="bar-dep" x="134" y="12" width="66" height="24" fill="#8c8c8c" />
+              <rect id="bar-fail" x="200" y="12" width="24" height="24" fill="#be4e04" />
+              <rect id="bar-profit" x="224" y="12" width="376" height="24" rx="4" fill="#10b981" />
+
+              <!-- Legend row -->
+              <g transform="translate(0, 54)" font-family="JetBrains Mono, monospace" font-size="10.5" fill="#d1d5db">
+                <rect x="0" y="-8" width="8" height="8" rx="2" fill="#0070d5" />
+                <text id="leg-filament" x="13" y="0">Filament $2.76</text>
+
+                <rect x="128" y="-8" width="8" height="8" rx="2" fill="#38bdf8" />
+                <text id="leg-power" x="141" y="0">Power $0.07</text>
+
+                <rect x="236" y="-8" width="8" height="8" rx="2" fill="#8c8c8c" />
+                <text id="leg-dep" x="249" y="0">Wear $1.47</text>
+
+                <rect x="336" y="-8" width="8" height="8" rx="2" fill="#be4e04" />
+                <text id="leg-fail" x="349" y="0">Fail $0.26</text>
+
+                <rect x="436" y="-8" width="8" height="8" rx="2" fill="#10b981" />
+                <text id="leg-profit" x="449" y="0">Profit $10.94</text>
+              </g>
+            </g>
+          </svg>
+        </div>
+      </div>
+
+      <!-- DJI 4-Column Spec Value Readout -->
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+        <div class="rounded-lg border p-3.5" style="background:var(--surface-alt);border-color:var(--border)">
+          <div class="text-[11px] font-medium" style="color:var(--steel)">Landed Unit Cost</div>
+          <div id="out-landed" class="dji-spec-value mt-1" style="color:var(--ink)">$4.56</div>
+          <div class="text-[11px] mt-0.5" style="color:var(--muted)">Incl. fail buffer</div>
+        </div>
+        <div class="rounded-lg border p-3.5" style="background:var(--surface-alt);border-color:var(--border)">
+          <div class="text-[11px] font-medium" style="color:var(--steel)">Suggested Price</div>
+          <div id="out-price" class="dji-spec-value mt-1" style="color:var(--store-blue)">$15.50</div>
+          <div id="out-markup-lbl" class="text-[11px] mt-0.5" style="color:var(--muted)">At 3.4× markup</div>
+        </div>
+        <div class="rounded-lg border p-3.5" style="background:var(--surface-alt);border-color:var(--border)">
+          <div class="text-[11px] font-medium" style="color:var(--steel)">Net Profit / Hr</div>
+          <div id="out-profit-hr" class="dji-spec-value mt-1" style="color:var(--ink)">$2.60</div>
+          <div id="out-profit-unit" class="text-[11px] mt-0.5" style="color:var(--muted)">$10.94 / part</div>
+        </div>
+        <div class="rounded-lg border p-3.5" style="background:var(--surface-alt);border-color:var(--border)">
+          <div class="text-[11px] font-medium" style="color:var(--steel)">Energy Used</div>
+          <div id="out-kwh" class="dji-spec-value mt-1" style="color:var(--ink)">0.46</div>
+          <div id="out-kwh-cost" class="text-[11px] mt-0.5" style="color:var(--muted)">kWh · $0.07 power</div>
+        </div>
+      </div>
+
+      <!-- Result = Concierge Hardware Recommendation Card (Track 6 Affiliate Core) -->
+      <div
+        id="concierge-card"
+        data-track-sec="concierge_recommendation"
+        class="rounded-lg border-2 p-5 sm:p-6 space-y-4"
+        style="background:var(--panel);border-color:var(--store-blue)"
+      >
+        <div class="flex flex-wrap items-start justify-between gap-2">
+          <div>
+            <div id="rec-eyebrow" class="dji-tier-eyebrow">Best Match for Your Exact Part &amp; Material</div>
+            <h2 id="rec-name" class="text-xl sm:text-2xl font-semibold mt-0.5" style="color:var(--ink)">Bambu Lab A1</h2>
+            <p id="rec-fit-reason" class="text-xs sm:text-sm mt-1 leading-relaxed" style="color:var(--muted)">
+              Fits 150×120×70 mm inside 256×256×256 mm with 300°C nozzle (Open Frame) for PLA.
+            </p>
+          </div>
+          <span id="rec-tier-badge" class="rounded px-2.5 py-1 font-mono text-[11px] font-semibold" style="background:var(--store-blue-tint);color:var(--store-blue)">
+            Entry Tier
+          </span>
+        </div>
+
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 pt-2 border-t text-xs" style="border-color:var(--border)">
+          <div>
+            <span class="block text-[11px]" style="color:var(--steel)">Build Volume</span>
+            <strong id="rec-vol" class="font-mono" style="color:var(--ink)">256×256×256 mm</strong>
+          </div>
+          <div>
+            <span class="block text-[11px]" style="color:var(--steel)">Max Nozzle / Bed</span>
+            <strong id="rec-temp" class="font-mono" style="color:var(--ink)">300°C / 100°C</strong>
+          </div>
+          <div>
+            <span class="block text-[11px]" style="color:var(--steel)">Enclosure</span>
+            <strong id="rec-enc" style="color:var(--ink)">Open Frame</strong>
+          </div>
+          <div>
+            <span class="block text-[11px]" style="color:var(--steel)">Avg Print Load</span>
+            <strong id="rec-watts" class="font-mono" style="color:var(--ink)">110 W</strong>
+          </div>
+        </div>
+
+        <!-- Honest "Who Should Skip" Warning -->
+        <div class="rounded-md border px-3.5 py-2.5 text-xs leading-relaxed" style="background:var(--surface);border-color:var(--card-border);color:var(--graphite)">
+          <strong style="color:var(--tier-orange)">Who Should Skip:</strong>
+          <span id="rec-skip"> Skip the A1 if you plan to print ABS, ASA, or Nylon — an open bedslinger lacks thermal containment, causing severe warping and fumes on engineering polymers.</span>
+        </div>
+
+        <!-- Dual-Button Commission Stack (DJI Store side-by-side rounded-full pills) -->
+        <div class="flex flex-col sm:flex-row gap-3 pt-1">
+          <a
+            id="rec-cta-primary"
+            href="/api/go?p=bambu-lab&pos=concierge_primary"
+            target="_blank"
+            rel="sponsored nofollow noopener"
+            class="dji-pill-store flex-1 inline-flex h-12 items-center justify-center px-6 text-sm whitespace-nowrap"
+          >
+            Check Bambu Lab A1 Availability ›
+          </a>
+          <a
+            id="rec-cta-secondary"
+            href="/api/go?p=amazon-filament&pos=concierge_filament"
+            target="_blank"
+            rel="sponsored nofollow noopener"
+            class="dji-pill-tint flex-1 inline-flex h-12 items-center justify-center px-6 text-sm whitespace-nowrap"
+          >
+            Check 1kg Filament Spools ›
+          </a>
+        </div>
+
+        <p class="text-[11px] leading-relaxed" style="color:var(--ink-tertiary)">
+          Affiliate disclosure: Partner links above route via <code>/api/go</code> (including Amazon Associates). Pricing and stock are live on the retailer page; we may earn a commission at zero extra cost to you.
+        </p>
+      </div>
+    </div>
+
+    <!-- RIGHT COLUMN: DJI 500px Precision Configurator -->
+    <div class="lg:col-span-5 rounded-lg border p-5 sm:p-6 space-y-5" style="background:var(--surface);border-color:var(--card-border)">
+      <div class="flex items-center justify-between border-b pb-3" style="border-color:var(--hairline)">
+        <div>
+          <span class="dji-tier-eyebrow">Live Parametric Input</span>
+          <h2 class="text-lg font-semibold" style="color:var(--ink)">Configure Your Print Job</h2>
+        </div>
+        <span class="font-mono text-[11px]" style="color:var(--steel)">Zero Signup</span>
+      </div>
+
+      <!-- Material Option Cards -->
+      <div class="space-y-2">
+        <div class="flex items-center justify-between">
+          <label class="text-xs font-semibold" style="color:var(--ink)">Filament Polymer</label>
+          <label class="inline-flex items-center gap-1.5 text-xs cursor-pointer" style="color:var(--muted)">
+            <input id="in-multicolor" name="multi_color" type="checkbox" class="accent-[#0060ef]" />
+            <span>Multi-Color (AMS/CFS)</span>
+          </label>
+        </div>
+        <div class="grid grid-cols-5 gap-1.5" role="radiogroup" aria-label="Filament Polymer">
+          {FILAMENTS.map((f, idx) => (
+            <button
+              type="button"
+              data-mat={f.id}
+              data-default-spool={f.defaultSpoolCostUsd}
+              data-default-fail={f.typicalFailurePct}
+              class={`dji-option-card py-2 px-1 text-center text-xs font-semibold cursor-pointer ${idx === 0 ? 'is-active' : ''}`}
+              style="color:var(--ink)"
+            >
+              {f.shortLabel}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      <!-- Filament Weight & Spool Cost -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div class="space-y-1.5">
+          <div class="flex justify-between text-xs">
+            <label for="in-grams" class="font-medium" style="color:var(--ink)">Filament Weight</label>
+            <span id="lbl-grams" class="font-mono font-semibold" style="color:var(--store-blue)">145 g</span>
+          </div>
+          <input id="in-grams" name="filament_grams" type="range" min="10" max="2500" step="5" value="145" class="dji-range" />
+        </div>
+        <div class="space-y-1.5">
+          <div class="flex justify-between text-xs">
+            <label for="in-spool" class="font-medium" style="color:var(--ink)">Spool Cost / kg</label>
+            <span id="lbl-spool" class="font-mono font-semibold" style="color:var(--store-blue)">$19</span>
+          </div>
+          <input id="in-spool" name="spool_cost_usd" type="range" min="15" max="60" step="1" value="19" class="dji-range" />
+        </div>
+      </div>
+
+      <!-- Print Time & Electricity Rate -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div class="space-y-1.5">
+          <div class="flex justify-between text-xs">
+            <label for="in-hours" class="font-medium" style="color:var(--ink)">Print Time</label>
+            <span id="lbl-hours" class="font-mono font-semibold" style="color:var(--store-blue)">4.2 hrs</span>
+          </div>
+          <input id="in-hours" name="print_hours" type="range" min="0.5" max="48" step="0.1" value="4.2" class="dji-range" />
+        </div>
+        <div class="space-y-1.5">
+          <div class="flex justify-between text-xs">
+            <label for="in-kwh" class="font-medium" style="color:var(--ink)">Electricity Rate</label>
+            <span id="lbl-kwh" class="font-mono font-semibold" style="color:var(--store-blue)">$0.16/kWh</span>
+          </div>
+          <input id="in-kwh" name="kwh_rate" type="range" min="0.05" max="0.50" step="0.01" value="0.16" class="dji-range" />
+        </div>
+      </div>
+
+      <!-- Failure Buffer, Machine Wear & Target Markup -->
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+        <div class="space-y-1.5">
+          <div class="flex justify-between text-xs">
+            <label for="in-fail" class="font-medium" style="color:var(--ink)">Failure %</label>
+            <span id="lbl-fail" class="font-mono font-semibold" style="color:var(--store-blue)">6%</span>
+          </div>
+          <input id="in-fail" name="failure_pct" type="range" min="0" max="35" step="1" value="6" class="dji-range" />
+        </div>
+        <div class="space-y-1.5">
+          <div class="flex justify-between text-xs">
+            <label for="in-dep" class="font-medium" style="color:var(--ink)">Wear / Hr</label>
+            <span id="lbl-dep" class="font-mono font-semibold" style="color:var(--store-blue)">$0.35</span>
+          </div>
+          <input id="in-dep" name="depreciation_hr" type="range" min="0.10" max="1.50" step="0.05" value="0.35" class="dji-range" />
+        </div>
+        <div class="space-y-1.5">
+          <div class="flex justify-between text-xs">
+            <label for="in-markup" class="font-medium" style="color:var(--ink)">Markup</label>
+            <span id="lbl-markup" class="font-mono font-semibold" style="color:var(--store-blue)">3.4×</span>
+          </div>
+          <input id="in-markup" name="markup_multiplier" type="range" min="1.5" max="6.0" step="0.1" value="3.4" class="dji-range" />
+        </div>
+      </div>
+
+      <!-- Part Bounding Box (X x Y x Z mm) -->
+      <div class="pt-3 border-t space-y-2.5" style="border-color:var(--hairline)">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-semibold" style="color:var(--ink)">Part Bounding Box (Build-Plate Fit)</span>
+          <span id="lbl-bbox" class="font-mono text-[11px]" style="color:var(--steel)">150 × 120 × 70 mm</span>
+        </div>
+        <div class="grid grid-cols-3 gap-2.5">
+          <label class="block space-y-1 text-[11px]" style="color:var(--muted)">
+            <span>Width X (mm)</span>
+            <input
+              id="in-x"
+              name="part_x_mm"
+              type="number"
+              min="20"
+              max="400"
+              step="5"
+              value="150"
+              class="w-full rounded border px-2.5 py-1.5 font-mono text-xs"
+              style="background:var(--surface-alt);border-color:var(--input-border);color:var(--ink)"
+            />
+          </label>
+          <label class="block space-y-1 text-[11px]" style="color:var(--muted)">
+            <span>Depth Y (mm)</span>
+            <input
+              id="in-y"
+              name="part_y_mm"
+              type="number"
+              min="20"
+              max="400"
+              step="5"
+              value="120"
+              class="w-full rounded border px-2.5 py-1.5 font-mono text-xs"
+              style="background:var(--surface-alt);border-color:var(--input-border);color:var(--ink)"
+            />
+          </label>
+          <label class="block space-y-1 text-[11px]" style="color:var(--muted)">
+            <span>Height Z (mm)</span>
+            <input
+              id="in-z"
+              name="part_z_mm"
+              type="number"
+              min="10"
+              max="400"
+              step="5"
+              value="70"
+              class="w-full rounded border px-2.5 py-1.5 font-mono text-xs"
+              style="background:var(--surface-alt);border-color:var(--input-border);color:var(--ink)"
+            />
+          </label>
+        </div>
+      </div>
+
+      <!-- Status Toast -->
+      <div id="p3d-toast" role="status" aria-live="polite" class="hidden rounded-md px-3 py-2 text-xs font-medium" style="background:var(--store-blue-tint);color:var(--store-blue)"></div>
+    </div>
+  </div>
+</section>
+
+<script type="application/json" id="p3d-workbench-data" set:html={JSON.stringify({ printers: PRINTERS_3D, filaments: FILAMENTS, siteUrl: SITE.url }).replace(/</g, '\\u003c')}></script>
+
+<script>
+  import { safeCopyText } from '../lib/checkout-client';
+
+  (function () {
+    const dataEl = document.getElementById('p3d-workbench-data');
+    if (!dataEl) return;
+    const { printers: PRINTERS, filaments: FILAMENTS, siteUrl } = JSON.parse(dataEl.textContent || '{}');
+    const FMAP: Record<string, any> = Object.fromEntries(FILAMENTS.map((f: any) => [f.id, f]));
+    const PMAP: Record<string, any> = Object.fromEntries(PRINTERS.map((p: any) => [p.id, p]));
+
+    const state = {
+      grams: 145,
+      spool: 19,
+      hours: 4.2,
+      mat: 'pla',
+      kwh: 0.16,
+      fail: 6,
+      dep: 0.35,
+      markup: 3.4,
+      x: 150,
+      y: 120,
+      z: 70,
+      mc: false,
+    };
+
+    let toastTimer: ReturnType<typeof setTimeout> | undefined;
+    function showToast(msg: string) {
+      const el = document.getElementById('p3d-toast');
+      if (!el) return;
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.add('hidden'), 2600);
+    }
+
+    function matchPrinter() {
+      const mat = FMAP[state.mat] || FMAP.pla;
+      const maxXY = Math.max(state.x, state.y);
+      const minXY = Math.min(state.x, state.y);
+      const z = state.z;
+
+      const fitting = PRINTERS.filter((p) => {
+        const pMax = Math.max(p.buildVolume.x, p.buildVolume.y);
+        const pMin = Math.min(p.buildVolume.x, p.buildVolume.y);
+        return pMax >= maxXY && pMin >= minXY && p.buildVolume.z >= z;
+      });
+
+      if (fitting.length === 0) {
+        return {
+          printer: PMAP['creality-k2-plus'],
+          fits: false,
+          reason: `Part (${state.x}×${state.y}×${state.z} mm) exceeds 350 mm desktop beds — split in slicer for Creality K2 Plus (350×350×350 mm).`,
+        };
+      }
+
+      const compat = fitting.filter((p) => {
+        if (!p.supportedFilaments.includes(mat.id)) return false;
+        if (mat.requiresEnclosure && p.enclosure === 'Open Frame') return false;
+        if (mat.requiresActiveChamber && p.chamberHeaterC < 50) return false;
+        return true;
+      });
+
+      const pool = compat.length > 0 ? compat : fitting;
+      let chosen;
+      if (mat.id === 'pa_cf') {
+        if (maxXY > 305 || z > 280) {
+          chosen = pool.find((p) => p.id === 'bambu-lab-h2d') || pool.find((p) => p.id === 'creality-k2-plus') || pool[0];
+        } else if (state.mc) {
+          chosen = pool.find((p) => p.id === 'bambu-lab-h2d') || pool.find((p) => p.id === 'qidi-plus-4') || pool[0];
+        } else {
+          chosen = pool.find((p) => p.id === 'qidi-plus-4') || pool.find((p) => p.id === 'prusa-core-one') || pool[0];
+        }
+      } else if (mat.id === 'abs_asa') {
+        if (maxXY > 256 || z > 256) {
+          chosen = pool.find((p) => p.id === 'creality-k2-plus') || pool.find((p) => p.id === 'qidi-plus-4') || pool[0];
+        } else if (state.mc) {
+          chosen = pool.find((p) => p.id === 'bambu-lab-p1s') || pool.find((p) => p.id === 'anycubic-kobra-s1-combo') || pool[0];
+        } else {
+          chosen = pool.find((p) => p.id === 'bambu-lab-p1s') || pool.find((p) => p.id === 'elegoo-centauri-carbon') || pool[0];
+        }
+      } else {
+        if (maxXY > 256 || z > 256) {
+          chosen = state.mc
+            ? pool.find((p) => p.id === 'bambu-lab-h2d') || pool.find((p) => p.id === 'creality-k2-plus') || pool[0]
+            : pool.find((p) => p.id === 'creality-k2-plus') || pool.find((p) => p.id === 'qidi-plus-4') || pool[0];
+        } else if (maxXY <= 180 && z <= 180) {
+          chosen = pool.find((p) => p.id === 'bambu-lab-a1-mini') || pool[0];
+        } else {
+          chosen = pool.find((p) => p.id === 'bambu-lab-a1') || pool.find((p) => p.id === 'bambu-lab-p1s') || pool[0];
+        }
+      }
+
+      return {
+        printer: chosen,
+        fits: true,
+        reason: `Fits ${state.x}×${state.y}×${state.z} mm inside ${chosen.buildVolume.x}×${chosen.buildVolume.y}×${chosen.buildVolume.z} mm with ${chosen.maxNozzleC}°C nozzle (${chosen.enclosure}) for ${mat.shortLabel}.`,
+      };
+    }
+
+    // Isometric projection helper centered at (185, 195)
+    function iso(x, y, z, scale) {
+      const cx = 185;
+      const cy = 195;
+      const sx = cx + (x - y) * 0.866 * scale;
+      const sy = cy - (x + y) * 0.36 * scale - z * 0.72 * scale;
+      return [Number(sx.toFixed(1)), Number(sy.toFixed(1))];
+    }
+
+    function pts(arr) {
+      return arr.map((p) => p[0] + ',' + p[1]).join(' ');
+    }
+
+    let latestCalc: any = null;
+
+    function update() {
+      const mat = FMAP[state.mat] || FMAP.pla;
+      const match = matchPrinter();
+      const p = match.printer;
+
+      const filamentCost = (state.grams / 1000) * state.spool;
+      const kwhUsed = (p.avgPrintPowerW / 1000) * state.hours;
+      const powerCost = kwhUsed * state.kwh;
+      const depCost = state.hours * state.dep;
+      const baseDirect = filamentCost + powerCost + depCost;
+      const failCost = baseDirect * (state.fail / 100);
+      const landed = baseDirect + failCost;
+      const price = landed * state.markup;
+      const profit = price - landed;
+      const marginPct = price > 0 ? (profit / price) * 100 : 0;
+      const profitHr = state.hours > 0 ? profit / state.hours : 0;
+
+      latestCalc = {
+        mat,
+        match,
+        p,
+        filamentCost,
+        kwhUsed,
+        powerCost,
+        depCost,
+        failCost,
+        landed,
+        price,
+        profit,
+        marginPct,
+        profitHr,
+      };
+
+      // Update labels
+      const setText = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
+      setText('lbl-grams', `${Math.round(state.grams)} g`);
+      setText('lbl-spool', `$${Math.round(state.spool)}`);
+      setText('lbl-hours', `${state.hours.toFixed(1)} hrs`);
+      setText('lbl-kwh', `$${state.kwh.toFixed(2)}/kWh`);
+      setText('lbl-fail', `${Math.round(state.fail)}%`);
+      setText('lbl-dep', `$${state.dep.toFixed(2)}`);
+      setText('lbl-markup', `${state.markup.toFixed(1)}×`);
+      setText('lbl-bbox', `${state.x} × ${state.y} × ${state.z} mm`);
+
+      // Update 4-column DJI Spec Strip
+      setText('out-landed', `$${landed.toFixed(2)}`);
+      setText('out-price', `$${price.toFixed(2)}`);
+      setText('out-markup-lbl', `At ${state.markup.toFixed(1)}× markup`);
+      setText('out-profit-hr', `$${profitHr.toFixed(2)}`);
+      setText('out-profit-unit', `$${profit.toFixed(2)} / part`);
+      setText('out-kwh', kwhUsed.toFixed(2));
+      setText('out-kwh-cost', `kWh · $${powerCost.toFixed(2)} power`);
+
+      // Update Concierge Recommendation Card
+      setText('rec-name', p.name);
+      setText('rec-eyebrow', `${p.tierEyebrow} · Best Match for Your Exact Input`);
+      setText('rec-fit-reason', match.reason);
+      setText('rec-tier-badge', p.tierCategory);
+      setText('rec-vol', `${p.buildVolume.x}×${p.buildVolume.y}×${p.buildVolume.z} mm`);
+      setText('rec-temp', `${p.maxNozzleC}°C / ${p.maxBedC}°C`);
+      setText('rec-enc', p.chamberHeaterC > 0 ? `${p.chamberHeaterC}°C Active` : p.enclosure);
+      setText('rec-watts', `${p.avgPrintPowerW} W`);
+      setText('rec-skip', ' ' + p.whoShouldSkip);
+
+      const ctaPrimary = document.getElementById('rec-cta-primary');
+      if (ctaPrimary) {
+        ctaPrimary.setAttribute('href', `/api/go?p=${encodeURIComponent(p.affiliateSlug)}&pos=concierge_primary`);
+        ctaPrimary.textContent = `${p.ctaLabel} Availability ›`;
+      }
+
+      // Update Reactive Isometric SVG Geometry
+      const maxRef = Math.max(p.buildVolume.x, p.buildVolume.y, p.buildVolume.z, state.x, state.y, state.z, 180);
+      const scale = 128 / maxRef;
+
+      const bx = p.buildVolume.x, by = p.buildVolume.y, bz = p.buildVolume.z;
+      const b000 = iso(0, 0, 0, scale);
+      const b100 = iso(bx, 0, 0, scale);
+      const b110 = iso(bx, by, 0, scale);
+      const b010 = iso(0, by, 0, scale);
+      const b001 = iso(0, 0, bz, scale);
+      const b101 = iso(bx, 0, bz, scale);
+      const b111 = iso(bx, by, bz, scale);
+      const b011 = iso(0, by, bz, scale);
+
+      const setAttr = (id, k, v) => { const el = document.getElementById(id); if (el) el.setAttribute(k, String(v)); };
+      setAttr('bed-floor', 'points', pts([b000, b100, b110, b010]));
+      setAttr('cham-top', 'points', pts([b001, b101, b111, b011]));
+      setAttr('cham-back-z', 'x1', b110[0]); setAttr('cham-back-z', 'y1', b110[1]);
+      setAttr('cham-back-z', 'x2', b111[0]); setAttr('cham-back-z', 'y2', b111[1]);
+      setAttr('cham-left-z', 'x1', b010[0]); setAttr('cham-left-z', 'y1', b010[1]);
+      setAttr('cham-left-z', 'x2', b011[0]); setAttr('cham-left-z', 'y2', b011[1]);
+      setAttr('cham-right-z', 'x1', b100[0]); setAttr('cham-right-z', 'y1', b100[1]);
+      setAttr('cham-right-z', 'x2', b101[0]); setAttr('cham-right-z', 'y2', b101[1]);
+      setAttr('cham-front-z', 'x1', b000[0]); setAttr('cham-front-z', 'y1', b000[1]);
+      setAttr('cham-front-z', 'x2', b001[0]); setAttr('cham-front-z', 'y2', b001[1]);
+
+      // Center user part on bed
+      const ox = Math.max(0, (bx - state.x) / 2);
+      const oy = Math.max(0, (by - state.y) / 2);
+      const p000 = iso(ox, oy, 0, scale);
+      const p100 = iso(ox + state.x, oy, 0, scale);
+      const p110 = iso(ox + state.x, oy + state.y, 0, scale);
+      const p010 = iso(ox, oy + state.y, 0, scale);
+      const p001 = iso(ox, oy, state.z, scale);
+      const p101 = iso(ox + state.x, oy, state.z, scale);
+      const p111 = iso(ox + state.x, oy + state.y, state.z, scale);
+      const p011 = iso(ox, oy + state.y, state.z, scale);
+
+      setAttr('part-left', 'points', pts([p000, p010, p011, p001]));
+      setAttr('part-right', 'points', pts([p000, p100, p101, p001]));
+      setAttr('part-top', 'points', pts([p001, p101, p111, p011]));
+
+      const strokeColor = match.fits ? '#60a5fa' : '#f87171';
+      setAttr('part-left', 'stroke', strokeColor);
+      setAttr('part-right', 'stroke', strokeColor);
+      setAttr('part-top', 'stroke', match.fits ? '#93c5fd' : '#fca5a5');
+
+      const volPct = Math.min(999, ((state.x * state.y * state.z) / (bx * by * bz)) * 100);
+      setText('svg-chamber-label', `${p.name.toUpperCase()} · ${bx} × ${by} × ${bz} mm`);
+      const badge = document.getElementById('svg-fit-badge');
+      if (badge) {
+        badge.textContent = match.fits ? 'FITS BUILD PLATE' : 'EXCEEDS 350mm — SPLIT PART';
+        badge.className = match.fits
+          ? 'rounded px-2 py-0.5 text-[10px] font-semibold bg-emerald-500/20 text-emerald-300'
+          : 'rounded px-2 py-0.5 text-[10px] font-semibold bg-red-500/25 text-red-300';
+      }
+
+      setText('iso-dim-part', `PART: ${state.x} × ${state.y} × ${state.z} mm`);
+      setText('iso-dim-bed', `BED: ${bx} × ${by} × ${bz} mm`);
+      setText('iso-vol-util', `VOLUME UTILIZATION: ${volPct.toFixed(1)}%`);
+      setText('iso-mat-spec', `Material: ${mat.shortLabel} (≥${mat.minNozzleC}°C nozzle / ≥${mat.minBedC}°C bed)`);
+      setText('iso-power-spec', `AVG LOAD: ${p.avgPrintPowerW} W · ${kwhUsed.toFixed(3)} kWh`);
+      setText('iso-margin-spec', `GROSS MARGIN: ${marginPct.toFixed(1)}%`);
+
+      // Update Stacked Cost Bar (total width = 600)
+      const total = Math.max(0.01, price);
+      const wFil = (filamentCost / total) * 600;
+      const wPow = (powerCost / total) * 600;
+      const wDep = (depCost / total) * 600;
+      const wFail = (failCost / total) * 600;
+      const wProf = Math.max(0, 600 - wFil - wPow - wDep - wFail);
+
+      setAttr('bar-filament', 'x', 0); setAttr('bar-filament', 'width', wFil.toFixed(1));
+      setAttr('bar-power', 'x', wFil.toFixed(1)); setAttr('bar-power', 'width', wPow.toFixed(1));
+      setAttr('bar-dep', 'x', (wFil + wPow).toFixed(1)); setAttr('bar-dep', 'width', wDep.toFixed(1));
+      setAttr('bar-fail', 'x', (wFil + wPow + wDep).toFixed(1)); setAttr('bar-fail', 'width', wFail.toFixed(1));
+      setAttr('bar-profit', 'x', (wFil + wPow + wDep + wFail).toFixed(1)); setAttr('bar-profit', 'width', wProf.toFixed(1));
+
+      setText('leg-filament', `Filament $${filamentCost.toFixed(2)}`);
+      setText('leg-power', `Power $${powerCost.toFixed(2)}`);
+      setText('leg-dep', `Wear $${depCost.toFixed(2)}`);
+      setText('leg-fail', `Fail $${failCost.toFixed(2)}`);
+      setText('leg-profit', `Profit $${profit.toFixed(2)}`);
+    }
+
+    function syncInputsFromState() {
+      const setVal = (id, v) => { const el = document.getElementById(id); if (el) el.value = String(v); };
+      setVal('in-grams', state.grams);
+      setVal('in-spool', state.spool);
+      setVal('in-hours', state.hours);
+      setVal('in-kwh', state.kwh);
+      setVal('in-fail', state.fail);
+      setVal('in-dep', state.dep);
+      setVal('in-markup', state.markup);
+      setVal('in-x', state.x);
+      setVal('in-y', state.y);
+      setVal('in-z', state.z);
+      const mc = document.getElementById('in-multicolor');
+      if (mc) mc.checked = Boolean(state.mc);
+      document.querySelectorAll('[data-mat]').forEach((btn) => {
+        btn.classList.toggle('is-active', btn.getAttribute('data-mat') === state.mat);
+      });
+    }
+
+    // Hydrate from URL query params (?grams=120&hours=4.5&mat=petg&x=200&y=150&z=80)
+    try {
+      const sp = new URLSearchParams(location.search);
+      const clamp = (v, lo, hi, fallback) => {
+        const n = Number(v);
+        return Number.isFinite(n) ? Math.max(lo, Math.min(hi, n)) : fallback;
+      };
+      if (sp.has('grams')) state.grams = clamp(sp.get('grams'), 10, 2500, state.grams);
+      if (sp.has('spool')) state.spool = clamp(sp.get('spool'), 15, 60, state.spool);
+      if (sp.has('hours')) state.hours = clamp(sp.get('hours'), 0.5, 48, state.hours);
+      if (sp.has('kwh')) state.kwh = clamp(sp.get('kwh'), 0.05, 0.5, state.kwh);
+      if (sp.has('fail')) state.fail = clamp(sp.get('fail'), 0, 35, state.fail);
+      if (sp.has('dep')) state.dep = clamp(sp.get('dep'), 0.1, 1.5, state.dep);
+      if (sp.has('markup')) state.markup = clamp(sp.get('markup'), 1.5, 6.0, state.markup);
+      if (sp.has('x')) state.x = clamp(sp.get('x'), 20, 400, state.x);
+      if (sp.has('y')) state.y = clamp(sp.get('y'), 20, 400, state.y);
+      if (sp.has('z')) state.z = clamp(sp.get('z'), 10, 400, state.z);
+      if (sp.has('mc')) state.mc = sp.get('mc') === '1' || sp.get('mc') === 'true';
+      const qMat = (sp.get('mat') || '').toLowerCase();
+      if (FMAP[qMat]) {
+        state.mat = qMat;
+        if (!sp.has('spool')) state.spool = FMAP[qMat].defaultSpoolCostUsd;
+        if (!sp.has('fail')) state.fail = FMAP[qMat].typicalFailurePct;
+      }
+    } catch (e) {}
+
+    // Wire inputs
+    const bindNum = (id, key, lo, hi) => {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.addEventListener('input', () => {
+        const n = Number(el.value);
+        if (Number.isFinite(n)) {
+          state[key] = Math.max(lo, Math.min(hi, n));
+          update();
+        }
+      });
+    };
+    bindNum('in-grams', 'grams', 10, 2500);
+    bindNum('in-spool', 'spool', 15, 60);
+    bindNum('in-hours', 'hours', 0.5, 48);
+    bindNum('in-kwh', 'kwh', 0.05, 0.5);
+    bindNum('in-fail', 'fail', 0, 35);
+    bindNum('in-dep', 'dep', 0.1, 1.5);
+    bindNum('in-markup', 'markup', 1.5, 6.0);
+    bindNum('in-x', 'x', 20, 400);
+    bindNum('in-y', 'y', 20, 400);
+    bindNum('in-z', 'z', 10, 400);
+
+    document.getElementById('in-multicolor')?.addEventListener('change', (e) => {
+      state.mc = Boolean(e.target.checked);
+      update();
+    });
+
+    document.querySelectorAll('[data-mat]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const m = btn.getAttribute('data-mat');
+        if (!FMAP[m]) return;
+        state.mat = m;
+        state.spool = Number(btn.getAttribute('data-default-spool') || FMAP[m].defaultSpoolCostUsd);
+        state.fail = Number(btn.getAttribute('data-default-fail') || FMAP[m].typicalFailurePct);
+        syncInputsFromState();
+        update();
+      });
+    });
+
+    document.querySelectorAll('[data-preset]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        try {
+          const pr = JSON.parse(btn.getAttribute('data-preset'));
+          Object.assign(state, pr);
+          document.querySelectorAll('[data-preset]').forEach((b) => b.classList.remove('is-active'));
+          btn.classList.add('is-active');
+          syncInputsFromState();
+          update();
+        } catch (e) {}
+      });
+    });
+
+    function buildSharePayload() {
+      const landed = document.getElementById('out-landed')?.textContent || '';
+      const price = document.getElementById('out-price')?.textContent || '';
+      const rec = document.getElementById('rec-name')?.textContent || '';
+      const margin = latestCalc ? `${latestCalc.marginPct.toFixed(1)}%` : '';
+      const shareUrl = `${siteUrl}/?grams=${state.grams}&hours=${state.hours}&mat=${state.mat}&x=${state.x}&y=${state.y}&z=${state.z}`;
+      const text = `3D Print Cost Breakdown (${state.mat.toUpperCase()}, ${state.grams}g, ${state.hours}h, ${state.x}×${state.y}×${state.z}mm)\nLanded Unit Cost: ${landed} | Suggested Price (${state.markup}x): ${price} (${margin} margin)\nMatched 2026 Printer: ${rec}`;
+      return {
+        title: `3D Print Cost: ${landed} unit / ${price} retail`,
+        text,
+        url: shareUrl,
+        fullText: `${text}\nLink: ${shareUrl}`,
+      };
+    }
+
+    function downloadShareCardPng() {
+      if (!latestCalc) return;
+      const { mat, p, filamentCost, kwhUsed, powerCost, depCost, failCost, landed, price, profit, marginPct, profitHr } = latestCalc;
+      const canvas = document.createElement('canvas');
+      canvas.width = 1200;
+      canvas.height = 630;
+      const ctx = canvas.getContext('2d');
+      if (!ctx) return;
+
+      const drawRoundRect = (x: number, y: number, w: number, h: number, r: number) => {
+        ctx.beginPath();
+        ctx.moveTo(x + r, y);
+        ctx.lineTo(x + w - r, y);
+        ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+        ctx.lineTo(x + w, y + h - r);
+        ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+        ctx.lineTo(x + r, y + h);
+        ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+        ctx.lineTo(x, y + r);
+        ctx.quadraticCurveTo(x, y, x + r, y);
+        ctx.closePath();
+      };
+
+      // DJI Crisp Dark-Slate Hardware Background
+      const bg = ctx.createLinearGradient(0, 0, 1200, 630);
+      bg.addColorStop(0, '#0F131A');
+      bg.addColorStop(0.55, '#131720');
+      bg.addColorStop(1, '#0B0E14');
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, 0, 1200, 630);
+
+      // Subtle engineering grid
+      ctx.strokeStyle = 'rgba(255,255,255,0.04)';
+      ctx.lineWidth = 1;
+      for (let gx = 48; gx < 1200; gx += 48) {
+        ctx.beginPath(); ctx.moveTo(gx, 0); ctx.lineTo(gx, 630); ctx.stroke();
+      }
+      for (let gy = 48; gy < 630; gy += 48) {
+        ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(1200, gy); ctx.stroke();
+      }
+
+      // Top DJI blue accent strip
+      const topBar = ctx.createLinearGradient(0, 0, 1200, 0);
+      topBar.addColorStop(0, '#0070D5');
+      topBar.addColorStop(0.5, '#0060EF');
+      topBar.addColorStop(1, '#53B1FD');
+      ctx.fillStyle = topBar;
+      ctx.fillRect(0, 0, 1200, 6);
+
+      // Header Brand & Spec Tag
+      ctx.fillStyle = '#0070D5';
+      drawRoundRect(56, 40, 44, 44, 10);
+      ctx.fill();
+      ctx.fillStyle = '#FFFFFF';
+      ctx.font = '700 18px system-ui, -apple-system, sans-serif';
+      ctx.fillText('P3D', 61, 68);
+
+      ctx.fillStyle = '#FFFFFF';
+      ctx.font = '700 28px system-ui, -apple-system, sans-serif';
+      ctx.fillText('Print3DCostCalc', 116, 64);
+
+      ctx.fillStyle = '#9CA3AF';
+      ctx.font = '500 15px monospace';
+      ctx.fillText(`2026 UNIT-ECONOMICS SPEC CARD · ${mat.shortLabel.toUpperCase()}${state.mc ? ' + MULTI-COLOR' : ''}`, 116, 86);
+
+      // Part Dimension Pill (Top Right)
+      const dimLabel = `PART: ${state.x} × ${state.y} × ${state.z} mm · ${Math.round(state.grams)}g · ${state.hours.toFixed(1)}h`;
+      ctx.fillStyle = 'rgba(0,112,213,0.16)';
+      drawRoundRect(736, 42, 408, 40, 20);
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(83,177,253,0.45)';
+      ctx.lineWidth = 1.2;
+      ctx.stroke();
+      ctx.fillStyle = '#93C5FD';
+      ctx.font = '600 14px monospace';
+      ctx.fillText(dimLabel, 756, 67);
+
+      // 4 Primary KPI Tiles
+      const kpis = [
+        { label: 'LANDED UNIT COST', val: `$${landed.toFixed(2)}`, sub: `Incl. ${Math.round(state.fail)}% failure buffer`, color: '#FFFFFF' },
+        { label: 'SUGGESTED RETAIL', val: `$${price.toFixed(2)}`, sub: `At ${state.markup.toFixed(1)}× target markup`, color: '#53B1FD' },
+        { label: 'NET MARGIN', val: `${marginPct.toFixed(1)}%`, sub: `$${profit.toFixed(2)} net profit / part`, color: '#34D399' },
+        { label: 'PROFIT / HOUR', val: `$${profitHr.toFixed(2)}`, sub: `${kwhUsed.toFixed(2)} kWh · $${powerCost.toFixed(2)} power`, color: '#F3F4F6' },
+      ];
+
+      kpis.forEach((k, idx) => {
+        const kx = 56 + idx * 276;
+        const ky = 116;
+        ctx.fillStyle = 'rgba(255,255,255,0.04)';
+        drawRoundRect(kx, ky, 260, 134, 12);
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(255,255,255,0.10)';
+        ctx.lineWidth = 1;
+        ctx.stroke();
+
+        ctx.fillStyle = '#9FA3A6';
+        ctx.font = '600 12px monospace';
+        ctx.fillText(k.label, kx + 20, ky + 32);
+
+        ctx.fillStyle = k.color;
+        ctx.font = '700 42px system-ui, -apple-system, sans-serif';
+        ctx.fillText(k.val, kx + 20, ky + 88);
+
+        ctx.fillStyle = '#9CA3AF';
+        ctx.font = '400 13px system-ui, -apple-system, sans-serif';
+        ctx.fillText(k.sub, kx + 20, ky + 114);
+      });
+
+      // Stacked Unit Economics Bar
+      const bx = 56, by = 286, bw = 1088, bh = 28;
+      ctx.fillStyle = '#9FA3A6';
+      ctx.font = '600 12px monospace';
+      ctx.fillText('UNIT ECONOMICS BREAKDOWN (FILAMENT · POWER · WEAR · FAIL · NET PROFIT)', bx, by - 12);
+
+      const tot = Math.max(0.01, price);
+      const segs = [
+        { val: filamentCost, color: '#0070D5', name: `Filament $${filamentCost.toFixed(2)}` },
+        { val: powerCost, color: '#38BDF8', name: `Power $${powerCost.toFixed(2)}` },
+        { val: depCost, color: '#8C8C8C', name: `Wear $${depCost.toFixed(2)}` },
+        { val: failCost, color: '#BE4E04', name: `Fail $${failCost.toFixed(2)}` },
+        { val: profit, color: '#10B981', name: `Profit $${profit.toFixed(2)}` },
+      ];
+      ctx.fillStyle = '#1F242C';
+      drawRoundRect(bx, by, bw, bh, 6);
+      ctx.fill();
+
+      let curX = bx;
+      segs.forEach((s) => {
+        const sw = Math.max(0, (s.val / tot) * bw);
+        if (sw > 0.5) {
+          ctx.fillStyle = s.color;
+          ctx.fillRect(curX, by, sw, bh);
+          curX += sw;
+        }
+      });
+
+      // Legend Row
+      segs.forEach((s, i) => {
+        const lx = bx + i * 218;
+        ctx.fillStyle = s.color;
+        ctx.fillRect(lx, by + 42, 10, 10);
+        ctx.fillStyle = '#D1D5DB';
+        ctx.font = '500 13px monospace';
+        ctx.fillText(s.name, lx + 16, by + 52);
+      });
+
+      // Matched 2026 3D Printer Panel
+      const px = 56, py = 374, pw = 1088, ph = 166;
+      ctx.fillStyle = 'rgba(0,112,213,0.10)';
+      drawRoundRect(px, py, pw, ph, 14);
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(0,112,213,0.55)';
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+
+      ctx.fillStyle = '#53B1FD';
+      ctx.font = '700 12px monospace';
+      ctx.fillText(`MATCHED 2026 3D PRINTER · ${p.tierCategory.toUpperCase()}`, px + 28, py + 36);
+
+      ctx.fillStyle = '#FFFFFF';
+      ctx.font = '700 34px system-ui, -apple-system, sans-serif';
+      ctx.fillText(p.name, px + 28, py + 82);
+
+      const encLabel = p.chamberHeaterC > 0 ? `${p.chamberHeaterC}°C Active Chamber` : p.enclosure;
+      ctx.fillStyle = '#D1D5DB';
+      ctx.font = '500 16px monospace';
+      ctx.fillText(
+        `Build Plate: ${p.buildVolume.x}×${p.buildVolume.y}×${p.buildVolume.z} mm   |   Nozzle/Bed: ${p.maxNozzleC}°C / ${p.maxBedC}°C   |   ${encLabel}   |   Avg Load: ${p.avgPrintPowerW} W`,
+        px + 28,
+        py + 122
+      );
+
+      // Footer Watermark
+      ctx.strokeStyle = 'rgba(255,255,255,0.10)';
+      ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.moveTo(56, 566); ctx.lineTo(1144, 566); ctx.stroke();
+
+      ctx.fillStyle = '#93C5FD';
+      ctx.font = '700 18px monospace';
+      ctx.fillText('print3dcostcalc.com', 56, 600);
+
+      ctx.fillStyle = '#9CA3AF';
+      ctx.font = '400 14px system-ui, -apple-system, sans-serif';
+      ctx.fillText('100% Client-Side 3D Print Cost Math · 2026 Benchmarked Printer Spec Table', 700, 600);
+
+      const link = document.createElement('a');
+      link.download = `print3dcost-${state.mat}-${Math.round(state.grams)}g.png`;
+      link.href = canvas.toDataURL('image/png');
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      showToast('Downloaded 1200×630 PNG spec card.');
+    }
+
+    document.getElementById('p3d-download-card')?.addEventListener('click', downloadShareCardPng);
+
+    document.getElementById('p3d-share-breakdown')?.addEventListener('click', async () => {
+      const payload = buildSharePayload();
+      if (typeof navigator !== 'undefined' && typeof navigator.share === 'function') {
+        try {
+          await navigator.share({ title: payload.title, text: payload.text, url: payload.url });
+          showToast('Shared cost breakdown.');
+          return;
+        } catch (err: any) {
+          if (err && err.name === 'AbortError') return;
+        }
+      }
+      safeCopyText(payload.fullText).then(() => showToast('Copied shareable breakdown & URL to clipboard.'));
+    });
+
+    document.getElementById('p3d-copy-quote')?.addEventListener('click', () => {
+      const payload = buildSharePayload();
+      safeCopyText(payload.fullText).then(() => showToast('Copied cost breakdown & shareable URL to clipboard.'));
+    });
+
+    document.getElementById('p3d-copy-embed')?.addEventListener('click', () => {
+      const embedUrl = `${siteUrl}/?embed=1&grams=${state.grams}&hours=${state.hours}&mat=${state.mat}&x=${state.x}&y=${state.y}&z=${state.z}`;
+      const snippet = `<iframe src="${embedUrl}" width="100%" height="780" style="border:1px solid #d9d9d9;border-radius:8px;" loading="lazy" title="Print3DCostCalc 3D Print Cost Calculator"></iframe>`;
+      safeCopyText(snippet).then(() => showToast('Copied parameterized <iframe> embed code.'));
+    });
+
+    syncInputsFromState();
+    update();
+  })();
+</script>

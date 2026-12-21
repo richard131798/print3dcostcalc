@@ -1,0 +1,260 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PrintCostWorkbench from '../components/PrintCostWorkbench.astro';
+import MicroFeedbackBar from '../components/MicroFeedbackBar.astro';
+import { SITE } from '../config/site';
+import { PRINTERS_3D, PRINTER_MAP } from '../data/printers-3d';
+import { COMPARISONS_3D } from '../data/comparisons-3d';
+import { buildHomeJsonLd } from '../lib/home-schema';
+
+const homeJsonLd = [
+  buildHomeJsonLd(),
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: [
+      {
+        '@type': 'Question',
+        name: 'How do you calculate the true cost of a 3D print?',
+        acceptedAnswer: {
+          '@type': 'Answer',
+          text: 'Add filament mass cost (grams / 1000 × spool price), steady-state electricity (watts / 1000 × hours × $/kWh), hourly machine wear/depreciation, and a 6–16% failure buffer.',
+        },
+      },
+      {
+        '@type': 'Question',
+        name: 'How much electricity does a 2026 CoreXY 3D printer use per hour?',
+        acceptedAnswer: {
+          '@type': 'Answer',
+          text: 'A 256 mm CoreXY printer like the Bambu Lab P1S or Prusa Core One averages 125W–135W during printing (~$0.02/hr at $0.16/kWh), while 350 mm active-chamber machines draw 240W–260W (~$0.04/hr).',
+        },
+      },
+    ],
+  },
+];
+
+const showcasePrinters = [
+  PRINTER_MAP['bambu-lab-h2d'],
+  PRINTER_MAP['bambu-lab-p1s'],
+  PRINTER_MAP['prusa-core-one'],
+  PRINTER_MAP['creality-k2-plus'],
+];
+
+const featuredMatchups = COMPARISONS_3D.slice(0, 6);
+---
+
+<BaseLayout
+  title="3D Print Cost Calculator & 2026 Printer Matcher"
+  description="Calculate 3D print filament, kWh power, failure buffer, and Etsy/B2B profit while matching your part dimensions to 10 benchmarked 2026 3D printers."
+  jsonLd={homeJsonLd}
+  hideNextSteps={true}
+>
+  <!-- Crisp DJI Showroom Intro Band -->
+  <section class="embed-hide border-b" style="background:var(--bg);border-color:var(--hairline)">
+    <div class="mx-auto max-w-[1200px] px-4 pt-8 pb-4 sm:px-6">
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
+        <div class="space-y-2 max-w-2xl">
+          <div class="dji-tier-eyebrow">2026 Hardware &amp; Unit-Economics Workbench</div>
+          <h1 class="text-3xl sm:text-[40px] font-semibold leading-[1.15] tracking-tight" style="color:var(--ink)">
+            3D Print Cost Calculator &amp; Build-Volume Matcher
+          </h1>
+          <p class="text-sm sm:text-base leading-relaxed" style="color:var(--muted)">
+            Dial in filament grams, spool cost, print hours, electricity rate, and part dimensions to compute landed unit cost, Etsy/B2B margin, and the exact 2026 printer built for your material.
+          </p>
+        </div>
+        <div class="flex flex-wrap gap-2.5 shrink-0">
+          <a href="/compare/" class="dji-pill-primary inline-flex h-10 items-center px-5 text-sm">
+            All 20 Comparisons ›
+          </a>
+          <a href="/specs/" class="dji-pill-outline inline-flex h-10 items-center px-5 text-sm">
+            10-Printer Matrix
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Primary Interactive Workbench (Above the Fold) -->
+  <PrintCostWorkbench />
+
+  <!-- DJI Two-Up Square-Cornered Hardware Tile Grid -->
+  <section class="embed-hide mx-auto max-w-[1200px] px-4 py-10 sm:px-6 space-y-6" data-track-sec="hardware_showroom">
+    <div class="text-center space-y-1.5">
+      <div class="dji-tier-eyebrow">2026 Benchmarked Lineup</div>
+      <h2 class="text-2xl sm:text-[32px] font-semibold tracking-tight" style="color:var(--ink)">
+        Flagship &amp; Print-Farm Hardware Profiles
+      </h2>
+      <p class="text-sm max-w-xl mx-auto" style="color:var(--muted)">
+        Zero hardcoded retail prices—every tile links to live retailer availability alongside verified build volume, nozzle ceiling, and steady-state wattage.
+      </p>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+      {showcasePrinters.map((p) => (
+        <article
+          class="p-7 sm:p-9 flex flex-col justify-between space-y-6"
+          style="background:var(--fog);border:1px solid var(--hairline)"
+        >
+          <div class="text-center space-y-2">
+            <div class="dji-tier-eyebrow">{p.tierEyebrow}</div>
+            <h3 class="text-2xl sm:text-3xl font-semibold tracking-tight" style="color:var(--ink)">
+              {p.name}
+            </h3>
+            <p class="text-sm max-w-md mx-auto leading-relaxed" style="color:var(--muted)">
+              {p.bestFor}
+            </p>
+          </div>
+
+          <div class="grid grid-cols-3 gap-3 text-center py-4 border-y" style="border-color:var(--border)">
+            <div>
+              <div class="font-mono text-base sm:text-lg font-medium" style="color:var(--ink)">
+                {p.buildVolume.x}×{p.buildVolume.y}
+              </div>
+              <div class="text-[11px]" style="color:var(--steel)">XY mm ({p.buildVolume.z} Z)</div>
+            </div>
+            <div>
+              <div class="font-mono text-base sm:text-lg font-medium" style="color:var(--ink)">
+                {p.maxNozzleC}°C
+              </div>
+              <div class="text-[11px]" style="color:var(--steel)">
+                {p.chamberHeaterC > 0 ? `${p.chamberHeaterC}°C Active` : p.enclosure}
+              </div>
+            </div>
+            <div>
+              <div class="font-mono text-base sm:text-lg font-medium" style="color:var(--ink)">
+                {p.avgPrintPowerW} W
+              </div>
+              <div class="text-[11px]" style="color:var(--steel)">Avg Print Load</div>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-center gap-3">
+            <a
+              href={`/api/go?p=${encodeURIComponent(p.affiliateSlug)}&pos=home_tile_${encodeURIComponent(p.id)}`}
+              target="_blank"
+              rel="sponsored nofollow noopener"
+              class="dji-pill-primary inline-flex h-10 items-center px-5 text-sm"
+            >
+              {p.ctaLabel} ›
+            </a>
+            <a href="/compare/" class="dji-pill-outline inline-flex h-10 items-center px-5 text-sm">
+              Compare Specs
+            </a>
+          </div>
+        </article>
+      ))}
+    </div>
+  </section>
+
+  <!-- Popular 2026 Comparisons Grid -->
+  <section class="embed-hide border-t py-12" style="background:var(--surface-alt);border-color:var(--border)" data-track-sec="popular_comparisons">
+    <div class="mx-auto max-w-[1200px] px-4 sm:px-6 space-y-6">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+        <div>
+          <div class="dji-tier-eyebrow">Side-by-Side Engineering Math</div>
+          <h2 class="text-2xl sm:text-[32px] font-semibold tracking-tight" style="color:var(--ink)">
+            Popular 2026 Printer Matchups
+          </h2>
+        </div>
+        <a href="/compare/" class="text-sm font-medium hover:underline" style="color:var(--accent)">
+          Browse all 20 comparisons &amp; cost guides ›
+        </a>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        {featuredMatchups.map((comp) => (
+          <a
+            href={`/compare/${comp.slug}/`}
+            class="dji-option-card p-5 flex flex-col justify-between space-y-3"
+          >
+            <div class="space-y-1.5">
+              <div class="dji-tier-eyebrow">{comp.eyebrow}</div>
+              <h3 class="text-base font-semibold leading-snug" style="color:var(--ink)">
+                {comp.title}
+              </h3>
+              <p class="text-xs leading-relaxed" style="color:var(--muted)">
+                {comp.verdictLines[0]}
+              </p>
+            </div>
+            <span class="text-xs font-medium" style="color:var(--link-blue)">
+              Read full spec verdict ›
+            </span>
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- DJI Feature-Link Band (Methodology & Trust) -->
+  <section class="embed-hide border-t py-14" style="background:var(--bg);border-color:var(--hairline)" data-track-sec="methodology_band">
+    <div class="mx-auto max-w-[1200px] px-4 sm:px-6">
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-8 text-center">
+        <div class="space-y-2">
+          <div class="font-mono text-2xl" style="color:var(--accent)">01</div>
+          <h3 class="text-lg font-medium" style="color:var(--ink)">True Landed Unit Cost</h3>
+          <p class="text-xs sm:text-sm leading-relaxed" style="color:var(--muted)">
+            Combines filament mass (including supports &amp; AMS purge), steady-state kWh wattage, hourly wear, and failure scrap buffer.
+          </p>
+        </div>
+        <div class="space-y-2">
+          <div class="font-mono text-2xl" style="color:var(--accent)">02</div>
+          <h3 class="text-lg font-medium" style="color:var(--ink)">Canonical 2026 Spec Table</h3>
+          <p class="text-xs sm:text-sm leading-relaxed" style="color:var(--muted)">
+            Every comparison and calculator match reads from one verified truth table covering {PRINTERS_3D.length} real 2026 printers.
+          </p>
+        </div>
+        <div class="space-y-2">
+          <div class="font-mono text-2xl" style="color:var(--accent)">03</div>
+          <h3 class="text-lg font-medium" style="color:var(--ink)">Honest Walk-Away Filters</h3>
+          <p class="text-xs sm:text-sm leading-relaxed" style="color:var(--muted)">
+            Every recommendation includes a blunt "Who Should Skip" block flagging open-frame warp limits and single-nozzle purge waste.
+          </p>
+        </div>
+      </div>
+
+      <!-- E-E-A-T Authoritative References -->
+      <div class="mt-10 pt-8 border-t" style="border-color:var(--hairline)">
+        <div class="text-center space-y-1 mb-4">
+          <div class="dji-tier-eyebrow">Standards &amp; Energy Data</div>
+          <h3 class="text-base font-semibold" style="color:var(--ink)">Additive Manufacturing &amp; Energy References</h3>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
+          <a
+            href="https://www.iso.org/standard/74514.html"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="rounded-lg border p-3.5 hover:underline block"
+            style="background:var(--surface-alt);border-color:var(--border);color:var(--ink)"
+          >
+            <div class="font-semibold">ISO/ASTM 52900 Additive Manufacturing Terminology</div>
+            <div class="mt-1" style="color:var(--muted)">International standard for material extrusion terminology and process classification.</div>
+          </a>
+          <a
+            href="https://www.eia.gov/electricity/monthly/epm_table_grapher.php?t=epmt_5_6_a"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="rounded-lg border p-3.5 hover:underline block"
+            style="background:var(--surface-alt);border-color:var(--border);color:var(--ink)"
+          >
+            <div class="font-semibold">U.S. EIA Average Retail Electricity Rates</div>
+            <div class="mt-1" style="color:var(--muted)">Monthly residential and commercial $/kWh benchmarks backing our default $0.16/kWh power model.</div>
+          </a>
+          <a
+            href="https://www.nist.gov/el/intelligent-systems-division-73500/additive-manufacturing"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="rounded-lg border p-3.5 hover:underline block"
+            style="background:var(--surface-alt);border-color:var(--border);color:var(--ink)"
+          >
+            <div class="font-semibold">NIST Additive Manufacturing Measurement Science</div>
+            <div class="mt-1" style="color:var(--muted)">Dimensional accuracy, thermal management, and polymer feedstock research from NIST.</div>
+          </a>
+        </div>
+      </div>
+
+      <div class="mt-10">
+        <MicroFeedbackBar />
+      </div>
+    </div>
+  </section>
+</BaseLayout>

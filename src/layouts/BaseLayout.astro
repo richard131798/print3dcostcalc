@@ -1,0 +1,388 @@
+---
+import '../styles/global.css';
+import { SITE } from '../config/site';
+import NextStepStrip, { type NextStepItem } from '../components/NextStepStrip.astro';
+import SiteTelemetry from '@mf/core/telemetry/SiteTelemetry.astro';
+
+interface Props {
+  title?: string;
+  description?: string;
+  canonical?: string;
+  lang?: string;
+  hreflangLinks?: { lang: string; href: string }[];
+  noindex?: boolean;
+  ogImage?: string;
+  pageType?: string;
+  chrome?: 'default' | 'immersive' | 'dock' | 'rail' | 'editorial';
+  nextSteps?: NextStepItem[];
+  hideNextSteps?: boolean;
+  jsonLd?: Record<string, unknown> | Record<string, unknown>[];
+}
+
+const {
+  title = '3D Print Cost Calculator & 2026 Printer Matcher',
+  description = SITE.description,
+  canonical,
+  lang,
+  hreflangLinks = [],
+  noindex = false,
+  ogImage = `${SITE.url}/og-cover.png`,
+  pageType,
+  nextSteps,
+  hideNextSteps = false,
+  jsonLd,
+} = Astro.props;
+
+// Strict <= 57 char rendered <title> guard (SITE.name is 15 chars, " | " is 3 chars -> 18 chars suffix)
+const fullTitle =
+  title.includes(SITE.name) || title.length > 38 ? title : `${title} | ${SITE.name}`;
+const rawDesc = String(description || SITE.description || '').replace(/\s+/g, ' ').trim();
+const safeDescription =
+  rawDesc.length > 155
+    ? rawDesc.slice(0, 154).replace(/\s+\S*$/, '').replace(/[,;:\s-]+$/, '') + '…'
+    : rawDesc;
+const cleanPathname = Astro.url.pathname.replace(/\/index\.html$/i, '/').replace(/\.html$/i, '') || '/';
+const canonicalUrl = canonical || new URL(cleanPathname, SITE.url).toString();
+const blogHref = `${(SITE.blogBasePath || '/specs').replace(/\/+$/, '')}/`;
+const blogLabel = SITE.blogLabel || 'Specs';
+const siteLang = lang || (SITE as any).lang || 'en';
+const googleFontsUrl = String((SITE as any).googleFontsUrl || '').trim();
+const jsonLdList = jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [];
+---
+
+<!doctype html>
+<html lang={siteLang} data-page-type={pageType}>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <style is:inline>
+      html.is-embed header,
+      html.is-embed footer,
+      html.is-embed .embed-hide { display: none !important; }
+      html.is-embed main { padding-top: 0.5rem; padding-bottom: 0.5rem; }
+    </style>
+    <script is:inline>
+      (function () {
+        try {
+          var sp = new URLSearchParams(location.search);
+          if (sp.get('embed') === '1') document.documentElement.classList.add('is-embed');
+          var qTheme = sp.get('theme');
+          var saved = localStorage.getItem('p3d_theme');
+          var theme = (qTheme === 'dark' || qTheme === 'light') ? qTheme : (saved === 'dark' || saved === 'light' ? saved : 'light');
+          document.documentElement.setAttribute('data-theme', theme);
+          if (qTheme === 'dark' || qTheme === 'light') localStorage.setItem('p3d_theme', qTheme);
+        } catch (e) {}
+      })();
+    </script>
+    <title>{fullTitle}</title>
+    <meta name="description" content={safeDescription} />
+    <link rel="canonical" href={canonicalUrl} />
+    {hreflangLinks.map((hl) => (
+      <link rel="alternate" hreflang={hl.lang} href={hl.href} />
+    ))}
+    <link rel="ai-catalog" href="/.well-known/ai-catalog.json" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    {googleFontsUrl && (
+      <>
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+        <link rel="stylesheet" href={googleFontsUrl} media="print" onload="this.media='all'" />
+        <noscript><link rel="stylesheet" href={googleFontsUrl} /></noscript>
+      </>
+    )}
+    {noindex && <meta name="robots" content="noindex, nofollow" />}
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="en_US" />
+    <meta property="og:site_name" content={SITE.name} />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={safeDescription} />
+    <meta property="og:url" content={canonicalUrl} />
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={fullTitle} />
+    <meta name="twitter:description" content={safeDescription} />
+    <meta name="twitter:image" content={ogImage} />
+    {jsonLdList.map((schema) => (
+      <script type="application/ld+json" set:html={JSON.stringify(schema).replace(/</g, '\\u003c')} />
+    ))}
+    <script is:inline>
+      (function () {
+        try {
+          var REF_MAP = {
+            a: 'blog:writeas', b: 'backlink:dir', c: 'blog:github_gist', d: 'blog:devto', e: 'social:pixelfed', f: 'social:facebook', g: 'social:gumroad', h: 'blog:hashnode', i: 'video:instagram', j: 'social:lemmy', k: 'video:tiktok', l: 'social:linkedin', m: 'blog:medium', n: 'blog:buttondown', o: 'social:discord', p: 'social:pinterest', q: 'social:misskey', r: 'blog:telegraph', s: 'social:mastodon', t: 'social:tumblr', u: 'social:bluesky', v: 'video:pinterest', w: 'blog:wordpress', x: 'social:x', y: 'video:youtube', z: 'blog:ghost', tg: 'social:telegram', ss: 'blog:substack',
+            'chatgpt.com': 'seo:chatgpt', chatgpt: 'seo:chatgpt', 'perplexity.ai': 'seo:perplexity', perplexity: 'seo:perplexity',
+            'claude.ai': 'seo:claude', claude: 'seo:claude', 'gemini.google.com': 'seo:gemini', gemini: 'seo:gemini',
+            'copilot.microsoft.com': 'seo:copilot', copilot: 'seo:copilot',
+            devto: 'blog:devto', hn: 'blog:hashnode', hashnode: 'blog:hashnode', wp: 'blog:wordpress', wordpress: 'blog:wordpress', md: 'blog:medium', medium: 'blog:medium', substack: 'blog:substack', telegraph: 'blog:telegraph', gist: 'blog:github_gist', writeas: 'blog:writeas', ghost: 'blog:ghost', buttondown: 'blog:buttondown', quora: 'blog:quora', blog: 'blog:other',
+            pin: 'social:pinterest', fb: 'social:facebook', facebook: 'social:facebook', pinterest: 'social:pinterest', tb: 'social:tumblr', tumblr: 'social:tumblr', mstd: 'social:mastodon', mastodon: 'social:mastodon', bsky: 'social:bluesky', bluesky: 'social:bluesky', telegram: 'social:telegram', gm: 'social:gumroad', gumroad: 'social:gumroad', li: 'social:linkedin', linkedin: 'social:linkedin', discord: 'social:discord', lemmy: 'social:lemmy', pixelfed: 'social:pixelfed', misskey: 'social:misskey', xcom: 'social:x', twitter: 'social:x', reddit: 'social:reddit', hackernews: 'social:hackernews', social: 'social:other',
+            yt: 'video:youtube', youtube: 'video:youtube', tt: 'video:tiktok', tiktok: 'video:tiktok', ig: 'video:instagram', instagram: 'video:instagram', pinv: 'video:pinterest', video: 'video:other',
+            backlink: 'backlink:dir', producthunt: 'backlink:producthunt', ph: 'backlink:producthunt', saashub: 'backlink:saashub', alternativeto: 'backlink:alternativeto', uneed: 'backlink:uneed', gravatar: 'backlink:gravatar'
+          };
+          var isNewSession = false;
+          var sid = '';
+          try {
+            sid = sessionStorage.getItem('_sid') || '';
+            if (!sid || sid.length < 6) {
+              isNewSession = true;
+              sid = (Math.random().toString(36).slice(2) + Math.random().toString(36).slice(2)).slice(0, 10);
+              sessionStorage.setItem('_sid', sid);
+            }
+          } catch (e) {
+            isNewSession = true;
+            sid = (Math.random().toString(36).slice(2) + Math.random().toString(36).slice(2)).slice(0, 10);
+          }
+          window.__sid = sid;
+          var lp = location.pathname;
+          try {
+            var storedLp = sessionStorage.getItem('_lp') || '';
+            if (!storedLp) { sessionStorage.setItem('_lp', lp.slice(0, 100)); }
+            else { lp = storedLp; }
+          } catch (e) {}
+          window.__lp = lp;
+          var u = new URL(location.href);
+          var rawRefParam = (u.searchParams.get('r') || u.searchParams.get('ref') || u.searchParams.get('utm_source') || '').toLowerCase().trim();
+          var extRef = '';
+          if (document.referrer) {
+            try {
+              var ru = new URL(document.referrer);
+              var rHost = ru.hostname.toLowerCase().replace(/^www\./, '');
+              var ownH = location.hostname.toLowerCase().replace(/^www\./, '');
+              if (rHost && rHost !== ownH && rHost !== 'localhost' && rHost !== '127.0.0.1') {
+                extRef = document.referrer.slice(0, 140);
+              }
+            } catch (e) {}
+          }
+          var classifyExt = function (refUrl, landingPath) {
+            try {
+              var rh = new URL(refUrl).hostname.toLowerCase().replace(/^www\./, '');
+              if (/(google\.|bing\.com|duckduckgo\.com|yahoo\.com|yandex\.|baidu\.com|chatgpt\.com|perplexity\.ai|claude\.ai|gemini\.google\.com|copilot\.microsoft\.com|search\.brave\.com|ecosia\.org|kagi\.com)/.test(rh)) return 'seo:' + rh + '|lp:' + landingPath;
+              if (/(dev\.to|hashnode\.com|medium\.com|wordpress\.com|substack\.com|telegra\.ph|gist\.github\.com|write\.as|quora\.com)/.test(rh)) return 'blog:' + rh + '|lp:' + landingPath;
+              if (/(youtube\.com|youtu\.be|tiktok\.com|instagram\.com)/.test(rh)) return 'video:' + rh + '|lp:' + landingPath;
+              if (/(pinterest\.|pin\.it|tumblr\.com|mastodon|bsky\.app|gumroad\.com|t\.me|telegram|twitter\.com|x\.com|t\.co|reddit\.com|redd\.it|facebook\.com|fb\.me|linkedin\.com|lnkd\.in|news\.ycombinator\.com)/.test(rh)) return 'social:' + rh + '|lp:' + landingPath;
+              return 'backlink:' + rh + '|lp:' + landingPath;
+            } catch (e) { return ''; }
+          };
+          var attr = '';
+          if (rawRefParam) {
+            var m = rawRefParam.match(/^([a-z]{1,2})(\d+)$/) || rawRefParam.match(/^([a-z0-9_.-]+?)(?:-([a-z0-9]+))?$/);
+            var baseKey = REF_MAP[rawRefParam] ? rawRefParam : (m ? m[1] : rawRefParam);
+            var postTag = !REF_MAP[rawRefParam] && m && m[2] ? ('#' + m[2]) : '';
+            var mapped = REF_MAP[baseKey] || ('social:' + baseKey.slice(0, 20));
+            attr = mapped + postTag + '|lp:' + lp;
+            try { localStorage.setItem('_ref', attr.slice(0, 195)); localStorage.setItem('_ref_exp', String(Date.now() + 14 * 86400000)); } catch (e) {}
+            try { sessionStorage.setItem('_ref', attr.slice(0, 195)); } catch (e) {}
+            u.searchParams.delete('r'); u.searchParams.delete('ref'); u.searchParams.delete('utm_source'); u.searchParams.delete('utm_medium'); u.searchParams.delete('utm_campaign');
+            history.replaceState(null, '', u.pathname + (u.search ? u.search : '') + (u.hash || ''));
+          } else {
+            try { var exp = Number(localStorage.getItem('_ref_exp') || 0); if (exp && Date.now() < exp) attr = localStorage.getItem('_ref') || ''; } catch (e) {}
+            if (!attr) { try { attr = sessionStorage.getItem('_ref') || ''; } catch (e) {} }
+            if (extRef && (!attr || isNewSession)) {
+              var nextAttr = classifyExt(extRef, lp);
+              if (nextAttr) {
+                attr = nextAttr;
+                try { localStorage.setItem('_ref', attr.slice(0, 195)); localStorage.setItem('_ref_exp', String(Date.now() + 14 * 86400000)); } catch (e) {}
+                try { sessionStorage.setItem('_ref', attr.slice(0, 195)); } catch (e) {}
+              }
+            }
+          }
+          window.__ref = attr;
+          var qaFlag = u.searchParams.get('qa');
+          if (qaFlag === '1' || qaFlag === '0') {
+            try {
+              if (qaFlag === '1') localStorage.setItem('_adm', '1');
+              else localStorage.removeItem('_adm');
+            } catch (e) {}
+            u.searchParams.delete('qa');
+            history.replaceState(null, '', u.pathname + (u.search ? u.search : '') + (u.hash || ''));
+          }
+          var isAdm = false;
+          try { isAdm = localStorage.getItem('_adm') === '1'; } catch (e) {}
+          window.__isAdm = isAdm;
+          var patchGoLink = function (ev) {
+            try {
+              var a = ev.target && ev.target.closest ? ev.target.closest('a[href^="/api/go"]') : null;
+              if (!a) return;
+              var gu = new URL(a.getAttribute('href'), location.origin);
+              if (sid && !gu.searchParams.get('sid')) gu.searchParams.set('sid', sid);
+              if (attr && !gu.searchParams.get('attr')) gu.searchParams.set('attr', attr);
+              if (isAdm) gu.searchParams.set('adm', '1');
+              a.setAttribute('href', gu.pathname + gu.search);
+            } catch (e) {}
+          };
+          ['pointerdown', 'focusin', 'auxclick', 'click'].forEach(function (t) {
+            document.addEventListener(t, patchGoLink, true);
+          });
+          if (window.fetch) {
+            var origFetch = window.fetch.bind(window);
+            window.fetch = function (input, init) {
+              try {
+                var urlStr = typeof input === 'string' ? input : (input && input.url) || '';
+                if (urlStr.indexOf('/api/track') !== -1) {
+                  if (isAdm) {
+                    return Promise.resolve(new Response('{"ok":true,"skipped":"admin"}', { status: 200, headers: { 'Content-Type': 'application/json' } }));
+                  }
+                  if (init && typeof init.body === 'string') {
+                    var obj = JSON.parse(init.body);
+                    var changed = false;
+                    var fallbackRef = attr || (lp ? ('direct|lp:' + lp) : '');
+                    if (!obj.referrer && fallbackRef) { obj.referrer = fallbackRef; changed = true; }
+                    if (!obj.sid && sid) { obj.sid = sid; changed = true; }
+                    if (changed) init = Object.assign({}, init, { body: JSON.stringify(obj) });
+                  }
+                } else if ((urlStr.indexOf('/api/unlock') !== -1 || urlStr.indexOf('/api/submit') !== -1) && init && typeof init.body === 'string') {
+                  var uObj = JSON.parse(init.body);
+                  var uChanged = false;
+                  if (!uObj.referrer && attr) { uObj.referrer = attr; uChanged = true; }
+                  if (!uObj.sid && sid) { uObj.sid = sid; uChanged = true; }
+                  if (uChanged) init = Object.assign({}, init, { body: JSON.stringify(uObj) });
+                }
+              } catch (e) {}
+              return origFetch(input, init);
+            };
+          }
+        } catch (e) {}
+      })();
+    </script>
+  </head>
+  <body class="min-h-screen antialiased flex flex-col" style="background:var(--bg);color:var(--ink)">
+    <!-- DJI Announcement Bar -->
+    <div class="embed-hide border-b text-xs py-2 px-4 text-center" style="background:var(--announce);border-color:var(--hairline);color:var(--ink)">
+      <span>2026 CoreXY &amp; Dual-Nozzle Benchmarked: Bambu Lab H2D, Prusa Core One, Creality K2 Plus &amp; Elegoo Centauri Carbon.</span>
+      <a href="/compare/" class="ml-2 font-medium hover:underline" style="color:var(--accent)">Compare 2026 Models ›</a>
+    </div>
+
+    <!-- DJI 64px Crisp White Navigation Bar -->
+    <header class="sticky top-0 z-40 h-16 border-b" style="background:var(--surface);border-color:var(--border)">
+      <div class="mx-auto flex h-full max-w-[1200px] items-center justify-between gap-4 px-4 sm:px-6">
+        <div class="flex items-center gap-8 min-w-0">
+          <a href="/" class="flex items-center gap-2.5 shrink-0" style="color:var(--ink)">
+            <span class="flex h-7 w-7 items-center justify-center rounded text-[11px] font-bold tracking-tight" style="background:var(--ink);color:var(--bg)">
+              P3D
+            </span>
+            <span class="text-[15px] font-semibold tracking-tight">{SITE.name}</span>
+          </a>
+          <nav aria-label="Primary" class="hidden md:flex items-center gap-6 text-sm" style="color:var(--nav-ink)">
+            <a href="/" class="hover:opacity-75 transition-opacity">Cost Calculator</a>
+            <a href="/compare/" class="hover:opacity-75 transition-opacity">2026 Comparisons</a>
+            <a href={blogHref} class="hover:opacity-75 transition-opacity">{blogLabel}</a>
+            <a href="/about/" class="hover:opacity-75 transition-opacity">Methodology</a>
+          </nav>
+        </div>
+
+        <div class="flex items-center gap-2.5 shrink-0">
+          <button
+            id="p3d-theme-toggle"
+            type="button"
+            aria-label="Toggle Light and Dark Studio Theme"
+            class="inline-flex h-8 items-center gap-1.5 rounded-full px-3 text-xs font-medium cursor-pointer"
+            style="background:var(--fog);color:var(--ink);transition:transform 150ms var(--ease-out), background-color 150ms ease"
+          >
+            <span id="p3d-theme-icon" aria-hidden="true">◐</span>
+            <span class="hidden sm:inline" id="p3d-theme-label">Theme</span>
+          </button>
+          <a href={SITE.primaryCtaHref} class="dji-pill-primary inline-flex h-8 items-center px-4 text-xs sm:text-sm whitespace-nowrap">
+            {SITE.primaryCtaLabel}
+          </a>
+          <details class="relative md:hidden">
+            <summary
+              aria-label="Open navigation menu"
+              class="list-none cursor-pointer rounded-full px-2.5 py-1 text-sm font-semibold select-none"
+              style="background:var(--fog);color:var(--ink)"
+            >
+              ☰
+            </summary>
+            <div class="absolute right-0 mt-2 w-52 rounded-lg border p-2 shadow-lg z-50 flex flex-col gap-0.5 text-sm" style="background:var(--surface);border-color:var(--card-border)">
+              <a href="/" class="rounded px-3 py-2 font-medium" style="color:var(--ink)">Cost Calculator</a>
+              <a href="/compare/" class="rounded px-3 py-2 font-semibold" style="color:var(--accent)">2026 Comparisons</a>
+              <a href={blogHref} class="rounded px-3 py-2" style="color:var(--ink)">{blogLabel}</a>
+              <a href="/about/" class="rounded px-3 py-2" style="color:var(--muted)">Methodology</a>
+            </div>
+          </details>
+        </div>
+      </div>
+    </header>
+
+    <main class="flex-1">
+      <slot />
+    </main>
+
+    <NextStepStrip items={nextSteps} hide={hideNextSteps || pageType === '404'} />
+
+    <!-- DJI Charcoal Footer (#272727) -->
+    <footer class="embed-hide mt-12" style="background:var(--footer-bg);color:var(--footer-link)">
+      <div class="mx-auto max-w-[1200px] px-4 py-10 sm:px-6 space-y-8">
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-8 text-xs">
+          <div class="space-y-2.5">
+            <div class="font-medium uppercase tracking-wider text-white/90">Workbenches</div>
+            <ul class="space-y-2">
+              <li><a href="/" class="hover:text-white transition-colors">3D Print Cost Calculator</a></li>
+              <li><a href="/compare/" class="hover:text-white transition-colors">2026 Printer Matrix</a></li>
+              <li><a href="/compare/ams-multi-color-filament-waste-calculator/" class="hover:text-white transition-colors">AMS Purge Waste Guide</a></li>
+              <li><a href="/compare/3d-printing-electricity-cost-per-hour/" class="hover:text-white transition-colors">kWh Power Cost Guide</a></li>
+            </ul>
+          </div>
+          <div class="space-y-2.5">
+            <div class="font-medium uppercase tracking-wider text-white/90">Top 2026 Matchups</div>
+            <ul class="space-y-2">
+              <li><a href="/compare/bambu-lab-h2d-vs-x1c/" class="hover:text-white transition-colors">Bambu Lab H2D vs X1C</a></li>
+              <li><a href="/compare/bambu-lab-p1s-vs-x1c/" class="hover:text-white transition-colors">Bambu Lab P1S vs X1C</a></li>
+              <li><a href="/compare/bambu-lab-p1s-vs-prusa-core-one/" class="hover:text-white transition-colors">P1S vs Prusa Core One</a></li>
+              <li><a href="/compare/creality-k2-plus-vs-bambu-lab-x1c/" class="hover:text-white transition-colors">Creality K2 Plus vs X1C</a></li>
+            </ul>
+          </div>
+          <div class="space-y-2.5">
+            <div class="font-medium uppercase tracking-wider text-white/90">Buyer Guides</div>
+            <ul class="space-y-2">
+              <li><a href="/compare/best-3d-printer-for-etsy-print-farm/" class="hover:text-white transition-colors">Best for Etsy Print Farms</a></li>
+              <li><a href="/compare/best-enclosed-3d-printer-for-abs-and-nylon/" class="hover:text-white transition-colors">Best for ABS &amp; PA-CF</a></li>
+              <li><a href="/compare/best-3d-printer-for-beginners-2026/" class="hover:text-white transition-colors">Best for Beginners 2026</a></li>
+              <li><a href="/compare/best-large-format-3d-printer-350mm/" class="hover:text-white transition-colors">Best 350mm Large Format</a></li>
+            </ul>
+          </div>
+          <div class="space-y-2.5">
+            <div class="font-medium uppercase tracking-wider text-white/90">Editorial &amp; Legal</div>
+            <ul class="space-y-2">
+              <li><a href="/about/" class="hover:text-white transition-colors">About &amp; Methodology</a></li>
+              <li><a href={blogHref} class="hover:text-white transition-colors">{blogLabel} Index</a></li>
+              <li><a href="/privacy/" class="hover:text-white transition-colors">Privacy Policy</a></li>
+              <li><a href="/terms/" class="hover:text-white transition-colors">Terms of Service</a></li>
+              <li><a href="/refund/" class="hover:text-white transition-colors">Affiliate Disclosure</a></li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="border-t pt-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4 text-[11px]" style="border-color:var(--footer-divider)">
+          <p class="max-w-2xl leading-relaxed">
+            © {SITE.year} {SITE.name}. Independent 3D printing cost engineering &amp; hardware comparison.
+            As an Amazon Associate and brand partner, we may earn a commission on qualifying purchases routed via <code class="text-white/80">/api/go</code> at zero extra cost to you.
+          </p>
+          <span class="font-mono text-[10px] shrink-0 text-white/60">100% Client-Side Math · Zero Signup</span>
+        </div>
+      </div>
+    </footer>
+
+    <script is:inline>
+      (function () {
+        var btn = document.getElementById('p3d-theme-toggle');
+        var lbl = document.getElementById('p3d-theme-label');
+        function syncLabel() {
+          var t = document.documentElement.getAttribute('data-theme') || 'light';
+          if (lbl) lbl.textContent = t === 'dark' ? 'Light' : 'Dark';
+        }
+        syncLabel();
+        if (btn) {
+          btn.addEventListener('click', function () {
+            var cur = document.documentElement.getAttribute('data-theme') || 'light';
+            var next = cur === 'dark' ? 'light' : 'dark';
+            document.documentElement.setAttribute('data-theme', next);
+            try { localStorage.setItem('p3d_theme', next); } catch (e) {}
+            syncLabel();
+          });
+        }
+      })();
+    </script>
+    <SiteTelemetry site={SITE} />
+  </body>
+</html>

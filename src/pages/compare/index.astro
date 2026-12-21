@@ -1,0 +1,153 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { SITE } from '../../config/site';
+import { PRINTERS_3D } from '../../data/printers-3d';
+import { COMPARISONS_3D } from '../../data/comparisons-3d';
+
+const modelVsModel = COMPARISONS_3D.filter((c) => c.category === 'Model vs Model');
+const materialsAndCost = COMPARISONS_3D.filter((c) => c.category === 'Materials & Cost');
+const buyerGuides = COMPARISONS_3D.filter((c) => c.category === '2026 Buyer Guide');
+
+const breadcrumbLd = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE.url}/` },
+    { '@type': 'ListItem', position: 2, name: '2026 Comparisons', item: `${SITE.url}/compare/` },
+  ],
+};
+---
+
+<BaseLayout
+  title="2026 3D Printer Comparisons & Cost Guides (20)"
+  description="Compare 10 2026 3D printers side by side: Bambu Lab H2D, X1C, P1S, Prusa Core One, Creality K2 Plus, Elegoo Centauri Carbon, and QIDI Plus 4."
+  canonical={`${SITE.url}/compare/`}
+  jsonLd={breadcrumbLd}
+>
+  <section class="mx-auto max-w-[1200px] px-4 py-10 sm:px-6 space-y-12">
+    <div class="space-y-3 border-b pb-6" style="border-color:var(--border)">
+      <div class="dji-tier-eyebrow">2026 Canonical Hardware Index</div>
+      <h1 class="text-3xl sm:text-[40px] font-semibold leading-[1.15] tracking-tight" style="color:var(--ink)">
+        2026 3D Printer Comparisons &amp; Cost Engineering Guides
+      </h1>
+      <p class="max-w-2xl text-sm sm:text-base leading-relaxed" style="color:var(--muted)">
+        Compare 10 verified 2026 consumer and prosumer 3D printers on build volume, nozzle/bed/chamber temperatures, steady-state print power, and real multi-color waste.
+      </p>
+      <div class="flex flex-wrap gap-3 pt-1">
+        <a href="/" class="dji-pill-primary inline-flex h-10 items-center px-5 text-sm">
+          Open 3D Print Cost Calculator ›
+        </a>
+      </div>
+    </div>
+
+    <!-- Canonical 10-Printer Quick Spec Table -->
+    <div class="space-y-4">
+      <div class="flex flex-wrap items-end justify-between gap-2">
+        <div>
+          <div class="dji-tier-eyebrow">Verified Hardware Truth Table</div>
+          <h2 class="text-xl sm:text-2xl font-semibold" style="color:var(--ink)">2026 10-Printer Spec Matrix</h2>
+        </div>
+        <span class="text-xs" style="color:var(--steel)">Scroll horizontally on mobile</span>
+      </div>
+
+      <div class="overflow-x-auto rounded-lg border" style="border-color:var(--card-border)">
+        <table class="w-full text-left text-xs border-collapse" style="background:var(--surface)">
+          <thead>
+            <tr class="border-b font-mono uppercase text-[11px]" style="background:var(--surface-alt);border-color:var(--border);color:var(--muted)">
+              <th class="py-3 px-3.5">Model</th>
+              <th class="py-3 px-3.5">Build Volume (mm)</th>
+              <th class="py-3 px-3.5">Nozzle / Bed</th>
+              <th class="py-3 px-3.5">Chamber</th>
+              <th class="py-3 px-3.5">Avg Load</th>
+              <th class="py-3 px-3.5">Multi-Color</th>
+              <th class="py-3 px-3.5 text-right">Live Stock</th>
+            </tr>
+          </thead>
+          <tbody>
+            {PRINTERS_3D.map((p) => (
+              <tr class="border-b last:border-b-0" style="border-color:var(--hairline)">
+                <td class="py-3 px-3.5 font-semibold whitespace-nowrap" style="color:var(--ink)">
+                  <div>{p.name}</div>
+                  <div class="text-[10px] font-normal" style="color:var(--tier-orange)">{p.tierCategory}</div>
+                </td>
+                <td class="py-3 px-3.5 font-mono whitespace-nowrap" style="color:var(--ink)">
+                  {p.buildVolume.x}×{p.buildVolume.y}×{p.buildVolume.z}
+                </td>
+                <td class="py-3 px-3.5 font-mono whitespace-nowrap" style="color:var(--ink)">
+                  {p.maxNozzleC}°C / {p.maxBedC}°C
+                </td>
+                <td class="py-3 px-3.5 whitespace-nowrap" style="color:var(--muted)">
+                  {p.chamberHeaterC > 0 ? `${p.chamberHeaterC}°C Active` : p.enclosure}
+                </td>
+                <td class="py-3 px-3.5 font-mono whitespace-nowrap" style="color:var(--ink)">
+                  {p.avgPrintPowerW} W
+                </td>
+                <td class="py-3 px-3.5 max-w-[200px]" style="color:var(--muted)">
+                  {p.multiColorSystem}
+                </td>
+                <td class="py-3 px-3.5 text-right whitespace-nowrap">
+                  <a
+                    href={`/api/go?p=${encodeURIComponent(p.affiliateSlug)}&pos=matrix_${encodeURIComponent(p.id)}`}
+                    target="_blank"
+                    rel="sponsored nofollow noopener"
+                    class="dji-pill-tint inline-flex h-7 items-center px-3 text-[11px]"
+                  >
+                    Check ›
+                  </a>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <p class="text-[11px]" style="color:var(--ink-tertiary)">
+        Affiliate disclosure: Store links above route through <code>/api/go</code>; we may earn a commission on qualifying orders at zero extra cost to you.
+      </p>
+    </div>
+
+    <!-- Group 1: Model vs Model -->
+    <div class="space-y-4">
+      <h2 class="text-xl sm:text-2xl font-semibold" style="color:var(--ink)">2026 Model-vs-Model Matchups ({modelVsModel.length})</h2>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        {modelVsModel.map((c) => (
+          <a href={`/compare/${c.slug}/`} class="dji-option-card p-5 space-y-2 block">
+            <div class="dji-tier-eyebrow">{c.eyebrow}</div>
+            <h3 class="text-base font-semibold" style="color:var(--ink)">{c.h1}</h3>
+            <p class="text-xs leading-relaxed" style="color:var(--muted)">{c.verdictLines[0]}</p>
+            <span class="inline-block text-xs font-medium pt-1" style="color:var(--link-blue)">View spec table &amp; verdict ›</span>
+          </a>
+        ))}
+      </div>
+    </div>
+
+    <!-- Group 2: 2026 Buyer Guides -->
+    <div class="space-y-4">
+      <h2 class="text-xl sm:text-2xl font-semibold" style="color:var(--ink)">2026 Use-Case Buyer Guides ({buyerGuides.length})</h2>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        {buyerGuides.map((c) => (
+          <a href={`/compare/${c.slug}/`} class="dji-option-card p-5 space-y-2 block">
+            <div class="dji-tier-eyebrow">{c.eyebrow}</div>
+            <h3 class="text-base font-semibold" style="color:var(--ink)">{c.h1}</h3>
+            <p class="text-xs leading-relaxed" style="color:var(--muted)">{c.verdictLines[0]}</p>
+            <span class="inline-block text-xs font-medium pt-1" style="color:var(--link-blue)">Read buyer math ›</span>
+          </a>
+        ))}
+      </div>
+    </div>
+
+    <!-- Group 3: Materials, Purge & Cost Engineering -->
+    <div class="space-y-4">
+      <h2 class="text-xl sm:text-2xl font-semibold" style="color:var(--ink)">Materials, Purge Waste &amp; Cost Math ({materialsAndCost.length})</h2>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        {materialsAndCost.map((c) => (
+          <a href={`/compare/${c.slug}/`} class="dji-option-card p-5 space-y-2 block">
+            <div class="dji-tier-eyebrow">{c.eyebrow}</div>
+            <h3 class="text-base font-semibold" style="color:var(--ink)">{c.h1}</h3>
+            <p class="text-xs leading-relaxed" style="color:var(--muted)">{c.verdictLines[0]}</p>
+            <span class="inline-block text-xs font-medium pt-1" style="color:var(--link-blue)">Explore engineering math ›</span>
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+</BaseLayout>
